@@ -1,8 +1,8 @@
-# Select a resource for the task
+# Select one resource offline
 
-The standalone guidance ZIP supplies the workflow text. To run the examples, use a full plugin or a local core helper with the selected resource pack. If either is missing, identify what is unavailable and continue with the supplied assets where the request permits. See [local capabilities](capabilities.md) for package layouts.
+Run these ES module examples from a [Node 22+ helper root](capabilities.md) with the relevant pack. The guidance ZIP omits helpers. If a pack is unavailable, continue with supplied assets where the brief allows.
 
-Run this example from the helper root with Node 22+. The request calls for a **schematic** connector. The same search also returns a physical connector.
+A connector search returns both schematic and physical artwork. Match the intended representation by ID.
 
 ```js
 import {searchTaskResources, inspectTaskResource, acquireTaskResource}
@@ -17,9 +17,7 @@ if (chosen) {
 }
 ```
 
-Use `cse-selected` for bundled CSE source masters, `recipes` for eight document fragments, four charts, four directed diagrams and four conceptual illustrations, `textures` for original digital tiles, `palettes` for Radix scales, `hack`/`cse-fonts`/`liberation-sans` for fonts, `atomic-ui` for web primitives, and `materials` for CSS declarations. Optional packs report missing data explicitly. `cse` is an optional larger metadata catalog requiring `selectors.cseRuntimeDir`; the bundled selection needs no CSE installation. Seven live-text CSE handoffs supply pinned embedded fonts, separate binaries and full notices. Read `qualificationScope` and `font-provenance.json`: qualification covers the derivative; five Arial originals use an explicitly authored Liberation Sans derivative and their historical font appearance remains unqualified. Preserve `original.svg` unchanged.
-
-For an exact document fragment:
+Check `sources` for missing data. If another page helps and `nextOffset` is non-null, pass it as `offset` (limit 1–64). Export one item with its inspected revision and hash in a new directory under an existing canonical parent.
 
 ```js
 const d = await inspectTaskResource({providerId:'recipes', assetId:'doc-title'});
@@ -31,10 +29,22 @@ await acquireTaskResource({
 });
 ```
 
-Open `revised.svg` and follow the delivered README command to regenerate. `examples/<id>.json` saves current values under `current`; edit only fields permitted by `edit`, preserving `original`. Subsequent narrow overrides start from this current state. Document text wraps and the SVG grows vertically; table words, units and relationship wording are retained. Ordinary supported text is bounded to 60 characters per cell/field. Charts retain units and category labels; diagrams retain directed endpoints. Generic font coverage and destination rendering still need inspection.
+Take `originalSHA256` from `s = d.sourceDetails` and pass edits in `selectors.controls`.
 
-For palettes, `originalSHA256` is `d.sourceDetails.provenance.selectedFileSha256`. Omit controls to acquire the exact selected palette; use `controls.replacements` only for an intended color edit. Textures use `d.sourceDetails.sha256` and optional finite `density`, `tileSize`, `ink`, `background`, and seeded-grain `seed` controls. CSE masters use `d.sourceDetails.selectedSource.sha256` and optional `scale`/`ink` presentation controls. See [API resource contract](https://github.com/ajhcs/Ingenium/blob/main/docs/api/resources.md) for other source hashes.
+| Provider | Hash | What can change |
+| --- | --- | --- |
+| `recipes` | `s.sha256` | Document, chart, diagram or illustration fields allowed by `edit` |
+| `textures` | `s.sha256` | [Tile controls](textures.md), including `seed` for seeded grain |
+| `hack`, `cse-fonts`, `liberation-sans` | `s.sha256` | [Specimen typography](font-packs.md), preserving binaries |
+| `cse-selected` | `s.selectedSource.sha256` | `scale` (0.5–2) and `ink` (#RRGGBB) for supported dark strokes and fills |
+| `palettes` | `s.provenance.selectedFileSha256` | Omit controls for exact Radix colors or set `replacements` by token ID (#RRGGBB) |
+| `materials` | `s.declarationSHA256` | [CSS declaration controls](materials.md) |
+| `atomic-ui` | `s.selectedFiles.find(f => f.file === s.styles[0]).sha256` | [Component controls](ui.md). The hash identifies one stylesheet only. |
 
-Icon results include a `route`: the exact `openResourceLibrary` provider, selected inspect/acquire arguments, optional parser selectors and the appropriate reference. Use that route for acquisition; the task facade keeps icon browsing metadata-only. `ionicons`, `minimal-icons`, `lobe-icons`, `remixicon-apache`, `remixicon-current`, `simple-icons`, and `tabler` are searchable. Source-specific admission and rights can refuse a selection. Metadata-only Remix and unbundled brand payloads are identified; do not infer permission or trigger downloads from a result.
+**Recipes.** Omitting controls applies the example edit. For subsequent changes, edit permitted fields under `current` in `examples/<id>.json`, preserving `original` and `edit`. Run the delivered README command and inspect `revised.svg` for wrapping, units, labels and directed relationships. Document fields accept up to 60 characters each.
 
-Keep the original, full notices, current editable controls and separate outputs together. Qualification describes the exact exercised source/operation, not engineering adequacy or taste. Inspect the rendered result and report any missing optional tool honestly. See [resource routes](resource-libraries.md) only when a provider-specific workflow is needed.
+**CSE.** The larger `cse` metadata catalog requires `selectors.cseRuntimeDir`. Bundled `cse-selected` works independently. Keep `original.svg` and notices. For seven live-text items, retain the separate fonts and `font-provenance.json`. Their `qualificationScope` covers `derived.svg` only. Five replace Arial with Liberation Sans, leaving historical appearance unverified. Artwork selection establishes no model semantics.
+
+**Icons.** For [installed icons](bundled-resources.md) use the returned `route` for `openResourceLibrary`, tool selectors and exact acquisition arguments. Task search and inspection return metadata only. Check availability and notices before use.
+
+Keep source, current editable values, derivatives and full notices together. Check [qualification](https://github.com/ajhcs/Ingenium/blob/main/docs/api/resources.md) for the exact operation. Stale inputs invalidate prior evidence.

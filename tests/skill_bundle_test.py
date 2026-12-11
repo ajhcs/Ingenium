@@ -45,13 +45,23 @@ class GuidanceBundleTest(unittest.TestCase):
             for notice in notices:
                 self.assertEqual((skill / notice).read_bytes(),
                                  (ROOT / "skills/ingenium" / notice).read_bytes())
-            for document in skill.rglob("*.md"):
+            # Follow the routes available to a reader starting with the skill.
+            pending = [skill / "SKILL.md"]
+            visited = set()
+            while pending:
+                document = pending.pop()
+                if document in visited:
+                    continue
+                visited.add(document)
                 for target in re.findall(r"\]\(([^)]+)\)", document.read_text(encoding="utf-8")):
                     if re.match(r"https?://|#", target):
                         continue
                     resolved = (document.parent / target.split("#")[0]).resolve()
                     self.assertTrue(resolved.is_relative_to(skill), (document, target))
                     self.assertTrue(resolved.is_file(), (document, target))
+                    if resolved.suffix == ".md":
+                        pending.append(resolved)
+            self.assertEqual(visited, set(skill.rglob("*.md")))
 
     def test_guidance_release_identity_is_markdown_only_and_preserves_shared_build(self):
         version = json.loads((ROOT / "package.json").read_text())["version"]

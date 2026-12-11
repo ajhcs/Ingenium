@@ -1,9 +1,7 @@
 # Domain boundaries
 
-Keep the creative method portable. Load domain facts and tools only when the selected output needs them.
+A visual study can propose how something looks or works. Distinguish it from an implementation you exercised.
 
-**Screens, editorial work and objects:** use representative content and evaluate the intended reading or interaction task at actual sizes. Make clear whether you've produced a visual study or a usable implementation.
+**Physical objects and spaces.** Label proposed dimensions, loads, materials and site conditions. Resolve consequential unknowns with the responsible source before relying on them. A rendering cannot establish stability, manufacturability or construction adequacy.
 
-**Physical objects and spaces:** leave unknown dimensions, loads, material properties and site facts open, and ask for the consequential ones as they become relevant. Keep proposed values labeled as proposals. A compelling appearance doesn't establish stability, manufacturability or construction adequacy.
-
-**Formal engineering views:** preserve the authoritative model, notation, source versions, IDs and declared relationships, and use the project's semantic rendering path. Never infer a connection from a line crossing, and never let a visual treatment change a port, quantity, obligation or dependency. Ingenium contributes exploratory presentation decisions; the model and the engineer own meaning and acceptance.
+**Formal engineering views.** Follow the project's semantic rendering path. Preserve the authoritative model, version, IDs, notation and declared relationships. A crossing alone implies no connection. Check that layout edits leave ports, quantities, obligations and dependencies intact. Engineering acceptance remains with the responsible engineer.

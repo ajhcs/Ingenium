@@ -1,7 +1,13 @@
-# Explicit SVG packs
+# Local SVG packs
 
-`createSvgPackLibrary({manifestPath,parserDir?})` in `src/catalog/svg-packs.mjs` opens a bounded local manifest. `search({query,category,tag,offset,limit})` pages1..32 metadata records; `categories()` gives frequencies. `inspect({id})` validates only the selected SVG and exact complete notice. `acquire({id,selected:true,customize?,outputDir})` exports separate original, safe, derivative, notice, selection and provenance. `preview({ids,outputDir})` creates a local gallery of1..12 selected assets, each with notices. New directories only; no overwrite, network or install. `refresh()` explicitly clears a library instance's metadata snapshot.
+Open `createSvgPackLibrary({manifestPath,parserDir?})` from `src/catalog/svg-packs.mjs`. `search({query,category,tag,offset,limit})` pages metadata (1–32 entries, default 12). `categories()` returns frequencies and `refresh()` clears the snapshot. Inferred tags come from names.
 
-Schema `ingenium-svg-pack/1` has id/title/version/sourceURL/license and entries. Each entry selects a relative file or `{blob:{file,offset,length},sha256}`. Optional upstreamOriginal/normalization records retain source and preparation separately. Availability metadata-only/redistribution-prohibited entries remain browsable and refuse this acquisition route. Per-entry notices may override the pack notice. A source root is one trusted owner's canonical directory, not a race-proof sandbox.
+`inspect({id})` checks the selected SVG against [static SVG admission](assets.md#svg-admission) and verifies the complete notice. Entries marked `metadata-only` or `redistribution-prohibited` allow browsing only.
 
-Bounds:8MiB manifest/50000 entries,512KiB selected SVG,64KiB notice/preparation receipt,16MB concatenated blob. Exact hashes and lossless UTF8 required, including BOM preservation. No symlink paths, external resources or broad SVG compatibility. Static icon parser is optional saxes6.0.0. Supported editing reuses package-symbol size/currentColor/explicit existing-stroke controls; no rewriting fixed fills or arbitrary path data.
+- `preview({ids,outputDir})` creates a local gallery of 1–12 distinct selections with notices.
+- `acquire({id,selected:true,customize?,outputDir})` preserves original, safe and derived SVGs, notice, selection and provenance. Both operations need new directories.
+- Omit `customize` when `editingAllowed` is false. Otherwise [symbol controls](package-sources.md) support width and height (1–2,048), `color` (`#RRGGBB` for existing `currentColor` only) and `strokeWidth` (0–16 for explicit strokes). Fixed fills and paths stay intact.
+
+A local `ingenium-svg-pack/1` manifest contains `id`, `title`, `version`, HTTPS `sourceURL`, `license` (`file`, `sha256`, `spdx`, `scope`) and 1–50,000 entries. Each entry needs a unique `id` and `title`. Available entries require `sha256` and either a relative `file` or `blob:{file,offset,length}`. Per-entry licenses override the pack notice. Preserve hashed `upstreamOriginal` and `normalization` files separately when supplied.
+
+Use canonical files under a trusted single owner, lossless UTF-8 including any BOM, and no symlinks. Limits are 8 MiB per manifest, 512 KiB per SVG, 100–65,536 bytes per notice, 64 KiB per preparation record and 16,000,000 bytes per blob.

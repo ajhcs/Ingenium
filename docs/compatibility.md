@@ -2,7 +2,7 @@
 
 Client support is specific to a route, client version, environment and
 identified bytes. The current distribution is
-[0.2.0-alpha.4](https://github.com/ajhcs/Ingenium/releases/tag/v0.2.0-alpha.4).
+[0.2.0-alpha.5](https://github.com/ajhcs/Ingenium/releases/tag/v0.2.0-alpha.5).
 The observations below identify the dates and source or release they cover.
 Package extraction and helper tests do not establish agent discovery.
 The basic guidance remains independently usable; optional helpers require their

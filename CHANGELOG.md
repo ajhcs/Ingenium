@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-alpha.5 — prerelease
+
+- Shorten the main skill and all 44 references. Separate guidance for a precise edit, an open comparison and delegated art direction.
+- Make responsive layout and motion reviews more specific. Check intermediate frames, distinguish browser zoom from enlarged text and keep failed checks separate from repairs.
+- Clarify how to select an exact resource, preserve its notices and verify each exported file. A new bundle test follows links from the main skill to every guide.
+
+Replace the complete guidance folder and open a fresh session. The optional helper interfaces and existing project records are unchanged.
+
 ## 0.2.0-alpha.4 — prerelease
 
 - Clarify the guidance for ordinary briefs, delegated art direction, collaborative exploration, and protected edits. Delegated handoffs name a material compromise when the artifact shows one.
