@@ -1,41 +1,38 @@
-# Optional original font and vector tools
+# Original font proofs and vector operations
 
-Original font construction is independent of selecting existing faces. For installed or user-local fonts, use [resource routes](resource-libraries.md); their selected acquisition is supported separately from the older remote asset API. Historical denied API endpoints remain held. This original demonstration uses project sources under MIT and no upstream font file.
+For existing faces use [font packs](font-packs.md) or [resource routes](resource-libraries.md). The optional Node and Python helper builds one original demonstration face, normalizes simple SVGs and combines paths.
 
-The optional `src/font-vector/index.mjs` exports `runFontVector({python,operation?,sourcePath?,outputDir?})`. It is inert on import. Select an absolute existing isolated Python interpreter. Without one it returns `not-run`; missing tools return `not-run`, incompatible tools/build/native errors return `error`, and successful scoped operations return `pass` plus actual versions/artifact identities. No automatic install, server, fetch or global font registration. Operations are `capabilities`, `font-demo`, `compile-font`, `normalize`, `boolean`. Source operations require a bounded owned source and a new output directory; existing output is refused. Failed new output can remain for inspection.
-
-Use a separately authorized project-local Python environment, then install the optional [locked wheel closure](https://github.com/ajhcs/Ingenium/blob/main/tools/font-vector/requirements-linux-py312.lock) with `pip install --only-binary=:all: --require-hashes -r ...`. These tools require the full repository; they are not in the standalone guidance skill. This lock qualifies CPython3.12/Linux x86_64; other platforms need separately reviewed wheel hashes. Direct tools are ufoLib2 0.19.1 (Apache-2.0), ufo2ft 3.9.1 (MIT), FontTools4.67.0 (MIT), skia-pathops0.9.2 (BSD-3-Clause), picosvg0.23.0 (Apache-2.0) and uharfbuzz0.56.3 (Apache-2.0, bundled HarfBuzz retains its own notices). Transitive packages and embedded native libraries retain their own distributed licenses. They are installed separately, not vendored in the npm package. Fontmake is deferred: one static master has no family/variable build-controller requirement.
+## Run a selected operation
 
 ```js
 import { runFontVector } from './src/font-vector/index.mjs';
-const result = await runFontVector({
-  python: '/your/isolated/environment/bin/python',
-  operation: 'font-demo', outputDir: '/your/existing-parent/new-proof'
-});
+const python = '/absolute/path/to/isolated/bin/python';
+const probe = await runFontVector({ python });
+if (probe.status === 'pass') {
+  const proof = await runFontVector({
+    python, operation: 'font-demo', outputDir: '/existing/parent/new-proof'
+  });
+  console.log(proof.status);
+}
 ```
 
-Or run `node examples/font-vector/build-study.mjs NEW_DIRECTORY EXISTING_PYTHON` to produce the font and vector proofs together. The installed package includes the Python helpers, lock, original patterns, feature sources and example inputs. No Python dependency is required for ordinary Ingenium records, layout or prose.
+`capabilities` is the default. Missing tools report `not-run`. Incompatible versions and build failures report `error`. A `pass` covers only the operation run. Every build needs a new output directory under an existing parent. Use owned sources and paths without symlinks. Failed writes may leave partial output.
 
-## Limited original demonstration face
+The core helper includes the Python backend and [wheel lock](https://github.com/ajhcs/Ingenium/blob/main/tools/font-vector/requirements-linux-py312.lock). **Use the full checkout for font builds.** They also read `examples/font-vector/`, omitted from the prepared core archive. For the combined proof run `node examples/font-vector/build-study.mjs NEW_DIRECTORY EXISTING_PYTHON`.
 
-Ingenium Grid Proof Regular is a static geometric grid demonstration, not a general text family or production typography claim. Exact supported repertoire: uppercase `A–Z`, digits `0–9`, space, `. , - ! ?`, lowercase `f` and `i`, and combining U+0301 acute (positioning qualified on A). There are45 encoded characters and48 glyphs including `.notdef`, unencoded `f_i` and an editable unencoded `Aacute` component specimen. No general lowercase, all-Latin, all-language, precomposed-accent or paragraph/bidi coverage is promised. The proof deliberately uses supported text. One regular master, no interpolation or variable axis.
+For authorized setup in an isolated CPython 3.12 Linux x86_64 environment, run `python -m pip install --only-binary=:all: --require-hashes -r tools/font-vector/requirements-linux-py312.lock`. Other platforms require reviewed wheel hashes. Keep dependency notices. The wrapper installs nothing. Its Linux worker limits are 25 seconds wall time, 15 seconds CPU, 512 MiB address space and 4 MiB per file. Use trusted inputs only.
 
-Original editable pattern data and feature sources generate UFO3. The UFO, standalone features, compiled TTF, license, metric/cmap report, shaping report and HTML proof are separate artifacts with hashes. FontTools/ufo2ft compile using explicit features, disabled dynamic filters/writers, and the PathOps overlap backend. The bounded `compile-font` path is for this owned demonstration UFO contract, not arbitrary fonts or a secure font-upload service. It rejects changed fixed metrics/identities, missing mappings/required glyphs, malformed/cyclic components, nonfinite coordinates, external feature includes and symlink paths. Outline edits still require fresh visual review; checks cannot judge glyph quality.
+## Ingenium Grid Proof Regular
 
-UPM1000; cap height700; x-height500; ascent900/descent−200/line gap100. Full-size capital advances620, space340; other supported characters have explicit widths. A/V groups and feature source specify−80 units; `liga` substitutes f+i with a shared-crossbar `f_i`; compatible A `top` and acute `_top` anchors drive explicit `mark` placement. Features, anchors and kerning/groups are retained in editable sources, rather than inferred from drawings. Actual HarfBuzz shaping tests the delivered TTF with kern/liga/mark on/off: A advance620→540 before V, two glyphs→`f_i`, and acute advance0 with offsets(−310,740). No altered probe font is substituted.
+`font-demo` creates an editable UFO3 master. `compile-font` takes its edited UFO directory as `sourcePath`. Both produce a static TTF, features, license, metrics and shaping reports, HTML proof and receipt with hashes.
 
-FontTools decompiles all compiled tables and checks required cmap/metrics/tables; this is not sanitation. OTS and Fontspector executables were absent and their checks are explicitly **not-run**. uharfbuzz uses HarfBuzz14.6.0 in the qualified wheel; separate hb-shape/hb-view CLIs are absent. Chromium's internal sanitizer/render acceptance is bounded target-runtime evidence, not a replacement for independent OTS/Fontspector. The proof embeds exact TTF bytes; browser CDP inspection must confirm every proof node uses only the expected custom font/PostScript identity, alongside byte hashes and cmap coverage. Font readiness alone is insufficient.
+- The 45 encoded characters are A–Z, 0–9, space, `. , - ! ?`, lowercase f and i, and combining acute U+0301 tested on A. The 48 glyphs include `.notdef`, `f_i` and the unencoded composite `Aacute`.
+- Keep the required identities, mappings, components, anchors, kerning groups, advances and feature source intact. Metrics are 1,000 UPM, cap height 700, x-height 500, ascender 900, descender −200 and line gap 100. The compiler rejects malformed outlines, component cycles and external feature includes.
+- HarfBuzz checks the delivered TTF with kerning, ligature and mark features toggled. Check AV (−80 units), fi and the acute on A in the 16/24/48/96 CSS px proof. Verify the embedded font hash, cmap and actual custom font used per proof node through browser developer tools. Font readiness alone can hide fallback. Compilation and table inspection do not include OTS or Fontspector sanitation.
 
-Inspect actual16/24/48/96 CSS-pixel proofs. No hinting, small-size audience study, production spacing/kerning refinement or aesthetic acceptance is claimed. The declared line metrics keep the supported acute within ascent; other unsupported marks/languages may fall back and must not be presented as supported.
+## Vector inputs
 
-## Bounded vector qualification
+Pass a single regular file up to 1 MiB as `sourcePath`. Keep the exported original beside the derivative.
 
-`normalize` reads a maximum1MiB SVG and preserves `original.svg` beside `normalized.svg`. A secure no-network XML parse rejects DTD/entities, scripts, foreign content, external resources, CSS, text, images/use, masks/filters and unsupported element/attribute values before picosvg. Input is limited to2048 nodes/24 levels, bounded finite geometry and explicit solid paints/fill rules. Only a single rectangular user-space clip in defs is qualified; complex clips refuse. Transform/stroke behavior is scoped to tested features, not a general SVG interpreter. Both parsed input and output are checked. picosvg runs with `drop_unsupported=False`; no silent semantic flattening of unsupported features. It rounds coordinates to3 decimals, explicitly recorded.
-
-`boolean` consumes JSON `{operation:'union'|'intersection'|'difference',left:{d,fillRule},right:{d,fillRule}}`. Both operands require explicit `nonzero` or `evenodd`. A conservative complete command/arity/finite-coordinate validator precedes established path parsing and skia-pathops. Results preserve original JSON, path data, area/bounds, fill rule and observed input nonmutation. Export viewBox derives from actual result bounds, including negative/outside-default and empty results. Holes/winding are tested separately. No Canvas or library-bug inference follows from an earlier difference probe.
-
-Native work runs in an isolated Python subprocess with25s wall timeout,15s CPU,512MiB address-space and4MiB per-file ceilings on the qualified Linux host. These practical limits are not a full security sandbox or protection from malicious same-authority filesystem writers. No untrusted Python/plugin execution or unrestricted SVG interpreter is provided.
-
-The original transformed/clipped/stroked fixture was compared at800×560. Pixel equality initially failed and was preserved. Independent analysis found116 changed pixels/274 channels solely on four rounded stroke edges: quadratic outline approximation plus antialiasing (sampled radial deviation≈0.05px at4×). Holes, interiors, straight edges and clipping boundaries had no changed pixels. The regression checks spatial confinement to radius16±1px corner rings plus empirical residual guards; it does not claim pixel identity or an all-size error bound. Other inputs, stroke styles and sizes need their own qualification.
-
-Primary projects: [ufoLib2](https://github.com/fonttools/ufoLib2), [ufo2ft](https://github.com/googlefonts/ufo2ft), [FontTools](https://github.com/fonttools/fonttools), [skia-pathops](https://github.com/fonttools/skia-pathops), [picosvg](https://github.com/googlefonts/picosvg), [uharfbuzz](https://github.com/harfbuzz/uharfbuzz). Keep optional tool readiness, deterministic evidence, actual visual inspection and owner acceptance separate.
+- `normalize` needs an SVG namespace and explicit `viewBox`. Use finite geometry, solid paints and a rectangular user-space clip in `defs` if needed. Limits are 2,048 nodes and depth 24. Text, CSS, DTDs, external references, images, scripts, masks, filters and complex clips are refused. Both input and output are checked. PicoSVG rounds to three decimals. Compare `original.svg` and `normalized.svg` at delivery size, especially rounded stroke edges where the example showed pixel differences.
+- `boolean` takes JSON with exactly `operation` (`union`, `intersection` or `difference`), `left` and `right`. Each operand needs `d` and `fillRule` (`nonzero` or `evenodd`). See `examples/font-vector/boolean-source.json`. PathOps results include the output path, winding rule, area, bounds and input mutation checks. The SVG viewBox follows result bounds. Inspect holes, winding and empty results.
