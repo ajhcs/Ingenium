@@ -1,7 +1,5 @@
-# Ingenium development
+# Ingenium
 
-Keep the portable creative workflow independently usable outside CSE. Preserve expressed facts, tentative interpretations and scoped user choices as distinct records. Do not infer acceptance, engineering adequacy or taste from deterministic checks.
+Keep workflows portable and helpers optional. Separate facts, interpretation and user decisions. Follow [contracts](docs/contracts.md) for interfaces. Test changes and inspect exports at delivery size. For animation check physical motion, anatomy, framing and continuity across frames. Verify acceptance and installed clients directly.
 
-Read docs/contracts.md before changing component interfaces. Run the relevant Node tests and inspect actual exports. Keep private briefs, annotations, source PDFs, credentials and local receipts out of Git; use original synthetic fixtures. Keep optional tools optional and report untested installed-client behavior honestly.
-
-The integrator owns root manifests and locks; workers edit only their assigned lanes. No merge, release or deployment is authorized by implementation scope.
+Use synthetic fixtures. Keep private briefs, annotations, raw sources, credentials and local receipts out of Git. The integrator owns shared manifests and locks. Scope merge, release and deployment separately.
