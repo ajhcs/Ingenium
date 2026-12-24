@@ -42,7 +42,7 @@ Ratios are WCAG contrast against the canvas, rounded down. Normal-size text need
 | Lavender, violet, jade | 14.6 | 5.9 | 6.8 | 2.5 | The default purple technology look is what you're trying to escape |
 | Charcoal, honey, celadon | 12.2 | 6.9 | 6.6 | 6.5 | Clinical or financial precision is needed |
 
-A second color below 3 works as a filled area with dark text on it, or as decoration. Don't use it for thin lines or words that matter. Recheck any pair you change.
+A second color below 3 works as decoration or as a filled area with ink on it. The hot pink reaches only 4.3 with its navy ink, so keep that to large text. Don't use it for thin lines or words that matter. Recheck any pair you change.
 
 ## Craft
 
