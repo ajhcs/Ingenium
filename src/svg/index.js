@@ -94,7 +94,7 @@ const rendererSetup = {
   package: 'sharp@0.35.4',
   install: 'npm install --prefix "<renderer-directory>" --save-exact --include=optional --ignore-scripts sharp@0.35.4',
   next: 'Pass --renderer-dir "<renderer-directory>" to capabilities or render. Choose a user-owned directory outside the plugin cache.',
-  documentation: 'skills/ingenium/references/renderer-setup.md',
+  documentation: 'docs/helpers/renderer-setup.md',
 };
 
 function rendererError(message, code) {

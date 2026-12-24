@@ -1,10 +1,22 @@
 # Ingenium
 
-**Shape an idea in stages. Keep the work editable.**
+**Design knowledge an AI can use, and permission to choose.**
 
-Ingenium is a creative skill for Codex and Claude, with a guided route for ChatGPT. Ask for an editable design, explore a direction together, or request a precise revision. The guidance also covers commissions where you delegate art direction.
+Ingenium is a design skill for Claude and Codex, with a guided route for ChatGPT. It gives a capable model things worth knowing: type pairings with real settings, complete palettes with measured contrast, layout structures, interface failures and their fixes, and finished examples that explain their choices. The model decides what to use. There are no required stages, and your brief and existing design system always come first.
 
-[Start and install](docs/install.md) · [Quickstart](docs/quickstart.md) · [Client compatibility](docs/compatibility.md) · [Studies](#thirteen-studies)
+[Start and install](docs/install.md) · [Quickstart](docs/quickstart.md) · [Gallery](examples/gallery/README.md) · [Studies](#thirteen-studies) · [Client compatibility](docs/compatibility.md)
+
+## Gallery
+
+Each piece began as a short brief with the art direction left open. Open one to see its editable source, the choices behind it and when they would be wrong.
+
+| | |
+| --- | --- |
+| [![Harbor Watch](examples/gallery/harbor-watch/preview.jpg)](examples/gallery/harbor-watch/README.md)<br>**[Harbor Watch](examples/gallery/harbor-watch/README.md)** · Operations screen. The tide lifts the sandbar into the path of badly timed ships. | [![One More Page](examples/gallery/one-more-page/preview.jpg)](examples/gallery/one-more-page/README.md)<br>**[One More Page](examples/gallery/one-more-page/README.md)** · Children's reading app. Turning the page drives a night bus toward bedtime. |
+| [![Mendable](examples/gallery/mendable/preview.jpg)](examples/gallery/mendable/README.md)<br>**[Mendable](examples/gallery/mendable/README.md)** · Independent shop website. Point at the broken part and get a plain answer. | [![Drift Loop](examples/gallery/drift-loop/preview.jpg)](examples/gallery/drift-loop/README.md)<br>**[Drift Loop](examples/gallery/drift-loop/README.md)** · Musical instrument. Tape loops of different lengths turn around one wheel. |
+| [![Quiet Hours](examples/gallery/quiet-hours/preview.jpg)](examples/gallery/quiet-hours/README.md)<br>**[Quiet Hours](examples/gallery/quiet-hours/README.md)** · Slide deck. One moment stays fixed across the deck until the last slide moves it. | [![Isolation valve specification](examples/gallery/valve-spec/preview.jpg)](examples/gallery/valve-spec/README.md)<br>**[Isolation valve specification](examples/gallery/valve-spec/README.md)** · Technical document. Four pages built for finding and citing a clause. |
+| [![Late Swifts](examples/gallery/late-swifts/preview.jpg)](examples/gallery/late-swifts/README.md)<br>**[Late Swifts](examples/gallery/late-swifts/README.md)** · Data story. Each year is a bird, and its wingspan is the summer. | [![Two Tides](examples/gallery/two-tides/preview.jpg)](examples/gallery/two-tides/README.md)<br>**[Two Tides](examples/gallery/two-tides/README.md)** · Bilingual poster. One stretched Arabic stroke holds both titles together. |
+
 
 ## Common Measure
 
@@ -20,7 +32,7 @@ Choose an editable [engineering graphic](examples/evolution/engineering-graphic/
 
 Ask Ingenium: “Create an editable engineering overview titled Field Station, dated 18 April 2030, with the invitation ‘Review the revised system.’ Show Sensor → Controller → Display.” Then ask: “Change only the title treatment. Preserve the exact wording, date, invitation, component labels, and connection directions.” [Follow the quickstart](docs/quickstart.md). A simple request needs no form or project store.
 
-Install the standalone guidance using the [client setup guide](docs/install.md). [Release 0.2.0-alpha.5](https://github.com/ajhcs/Ingenium/releases/tag/v0.2.0-alpha.5) supplies the guidance ZIP, optional core and inspection helpers, selected resource packs and editable studies. [Browse the release assets](https://github.com/ajhcs/Ingenium/releases/tag/v0.2.0-alpha.5#release-assets). The [compatibility record](docs/compatibility.md) identifies the observed Codex CLI routes and the client checks still open.
+Install the standalone guidance using the [client setup guide](docs/install.md). [Release 0.2.0-alpha.6](https://github.com/ajhcs/Ingenium/releases/tag/v0.2.0-alpha.6) supplies the guidance ZIP, optional core and inspection helpers, selected resource packs and editable studies. [Browse the release assets](https://github.com/ajhcs/Ingenium/releases/tag/v0.2.0-alpha.6#release-assets). The [compatibility record](docs/compatibility.md) identifies the observed Codex CLI routes and the client checks still open.
 
 ## A design you can shape
 
@@ -31,7 +43,7 @@ A finished image can hide all the decisions that made it work. Ingenium can make
 3. **Asset studio.** Develop the pieces the composition needs: imagery, SVG artwork, type and gradients. An asset can be generated, drawn or assembled, depending on the design.
 4. **Assembly and refinement.** Bring those pieces together, inspect the result and revise the relationships between them. Keep the source and individual assets available for further work.
 
-These views are a way to make choices together, not a mandatory sequence for every request. Ask for a single study, compare alternatives, or enter with an existing design. The examples below began as vector iterations; the mixed-media explorations and modular asset kits were developed later. The four views organize the work for inspection rather than claiming every artifact was created in that order.
+These views are one way to make choices together, useful when you want to be involved. The skill doesn't ask for them. Ask for a single study, compare alternatives, or enter with an existing design. The examples below began as vector iterations; the mixed-media explorations and modular asset kits were developed later. The four views organize the work for inspection rather than claiming every artifact was created in that order.
 
 [![Peel: ingredients, composition, asset studio, and assembled citrus book cover](docs/assets/process/peel-citrus-book-stages.jpg)](examples/process/peel-citrus-book/README.md)
 
@@ -384,15 +396,23 @@ The selected artwork is native vector; no image-generation prompt was recorded f
 Invoke Ingenium in your client, then adapt this newly written starting prompt to your project:
 
 ```text
-Use Ingenium to help me develop [describe the artifact and its audience].
-The content is: [paste the words or attach the source]. I want it to feel
-[describe the mood], while keeping [constraints] intact.
+Use Ingenium to design [the artifact] for [its audience]. The content is
+[paste the words or attach the source]. Keep [constraints] intact.
+You have the art direction.
+```
 
-First show rough ingredients I can select from. Then show a neutral
-composition that makes the hierarchy clear. Develop the assets separately
-where useful, and assemble an editable design from the pieces we choose.
-Show each stage and tell me what can still be changed. Ask when a choice
-would materially affect the direction. Preserve earlier versions.
+To choose together, ask for alternatives:
+
+```text
+Show me three directions for this that differ in idea, using the real
+content. I'll pick one before you refine it.
+```
+
+To work through ingredients, composition and assets in stages, as the thirteen studies do, ask for that directly:
+
+```text
+Work with me in stages. Start with rough ingredients I can pick from, then
+a neutral composition, and keep each version editable.
 ```
 
 Then guide a revision with a specific change and a boundary:
@@ -416,6 +436,6 @@ and compares its rendered content and controls before and after a redesign.
 It is packaged separately, with no mandatory dependencies; the basic skill
 continues to work on its own.
 
-Ingenium can also help with interaction studies, type specimens, color families, diagrams and design critique. Choose the method that answers your question; a static study describes intended behavior rather than proving that an application implements it.
+Ingenium can also help with interaction studies, type specimens, color families, diagrams and design critique. 
 
 [First-study walkthrough](docs/quickstart.md) · [Design methods](docs/method-studies.md) · [Editable examples](examples/release/README.md) · [Source synthesis](docs/source-synthesis.md) · [Installation and troubleshooting](docs/install.md)

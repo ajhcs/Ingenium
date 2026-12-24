@@ -2,7 +2,7 @@
 
 Ingenium supports eight small design studies for resolving different questions: structural wireframes, wireflows, same-screen state sequences, complex desktop workflows, empty/error states, element collages, palette families and fontplates/type specimens. Choose one useful study or combine a few. They do not impose a fixed sequence, a visual identity or a requirement to implement a product.
 
-The compact [method router](../skills/ingenium/references/design-methods.md) loads the shared contract and only the selected method leaf. The existing [connected-sketch workflow](../skills/ingenium/references/interaction-sketches.md) remains the route for consequential interactions, including CSE source bindings, recovery behavior and feedback before expansion.
+The compact [method router](helpers/design-methods.md) loads the shared contract and only the selected method leaf. The existing [connected-sketch workflow](helpers/interaction-sketches.md) remains the route for consequential interactions, including CSE source bindings, recovery behavior and feedback before expansion.
 
 ## Ask for the question you need resolved
 
@@ -39,7 +39,7 @@ The assignment sequence draws four aligned snapshots: retained invalid raw input
 
 The collage includes a controlled filled/outlined badge comparison with frozen wording, color and type inside a broader exploratory assemblage. Its compatibility and tradeoff annotations leave the choice open. The fontplate actually compares identical copy/nominal metrics in generic sans and serif requests. Tuned-fit is omitted and no metric deltas or universal winner are claimed; actual per-glyph faces remain unresolved.
 
-Use a compact handoff when that suffices. Machine-readable decision records remain optional; the [record contract](../skills/ingenium/references/record-contract.md) supports them when useful. For model-backed work, preserve the native source's meaning, units, constraints and acceptance procedures; the visual study is a proposed view of that meaning.
+Use a compact handoff when that suffices. Machine-readable decision records remain optional; the [record contract](helpers/record-contract.md) supports them when useful. For model-backed work, preserve the native source's meaning, units, constraints and acceptance procedures; the visual study is a proposed view of that meaning.
 
 ## Generate the original examples
 
@@ -79,7 +79,7 @@ PNG export uses the existing optional renderer separately; for example:
 node bin/ingenium.mjs render OUTPUT_DIR/wireflow.svg OUTPUT_DIR/wireflow.png
 ```
 
-An explicit existing renderer installation can be selected with `--renderer-dir DIR`; see the [SVG reference](../skills/ingenium/references/svg.md) for its contract. No renderer is installed by generation or export. Editable SVG and PNG preview are separate artifacts. Render availability and any font substitution must be reported honestly; a requested export is not delivered until its file exists, is nonempty and has been inspected.
+An explicit existing renderer installation can be selected with `--renderer-dir DIR`; see the [SVG reference](helpers/svg.md) for its contract. No renderer is installed by generation or export. Editable SVG and PNG preview are separate artifacts. Render availability and any font substitution must be reported honestly; a requested export is not delivered until its file exists, is nonempty and has been inspected.
 
 For the whole collection, render into a separate new output directory:
 

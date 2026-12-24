@@ -1,4 +1,8 @@
-# Example progression
+# Examples
+
+The [gallery](gallery/README.md) has the newest finished pieces: interfaces, documents, slides, a data story and a poster.
+
+## Progression
 
 Start with the [progression index](progression/README.md). The current four-case tranche is [Common Ground, Fieldwork, Manyfold and Junction House](worked/README.md).
 

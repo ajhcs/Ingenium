@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0-alpha.6 — prerelease
+
+The skill now gives models design knowledge and leaves the choices to them.
+
+- Rewrite the main skill around a finish line. No stages or required steps. The brief and any existing design system come first.
+- Add pages of usable material: type pairings with settings, twelve complete palettes with measured contrast, layout structures with proportions, chart choices, interface failures and fixes, motion timing, illustration craft, and notes on where each kind of work tends to go flat.
+- Name the looks current models fall into when a brief is open, so that using one is a decision.
+- Add eight gallery pieces in work the project lacked: an operations screen, a children's reading app, a shop website, a musical instrument, a slide deck, a technical specification, a data story and a bilingual poster. Each explains its choices and when they would be wrong.
+- Reduce the skill from 44 references to 12. The helper manuals, study methods and record formats moved to `docs/helpers/`. The helpers themselves are unchanged.
+
+The table of interface failures adapts rows from [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, notice included). Its habit of saying when not to use something shaped the type, color, layout and chart pages. See the [review](docs/ui-ux-pro-max-review.md).
+
+A small before-and-after test found no measurable improvement in the designs themselves. The review page has the details.
+
+Replace the complete guidance folder and open a fresh session. Links to old files under `skills/ingenium/references/` may need updating to `docs/helpers/`.
+
 ## 0.2.0-alpha.5 — prerelease
 
 - Shorten the main skill and all 44 references. Separate guidance for a precise edit, an open comparison and delegated art direction.

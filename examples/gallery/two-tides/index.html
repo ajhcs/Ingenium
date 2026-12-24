@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two Tides / مدّان: poster, A2 portrait</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* A2 portrait, 420 x 594 mm. One unit, --u, is one millimetre.
+   On a screen narrower than the poster it shrinks so the whole width fits. */
+@page { size: 420mm 594mm; margin: 0 }
+@font-face {
+  font-family: Cairo;
+  src: url(fonts/Cairo-subset.woff2) format("woff2");
+  font-weight: 200 1000;
+}
+:root {
+  --paper: #f3b9c4;
+  --arabic: #a01d15;   /* ink one */
+  --english: #1f4fa6;  /* ink two, close to ink one in lightness */
+  --both: #1b1220;     /* where the two inks overprint */
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { background: #d9d6d8 }
+body { container-type: inline-size }
+.poster {
+  --u: min(1mm, 100cqw / 420);
+  position: relative; margin: 0 auto; width: calc(420 * var(--u)); height: calc(594 * var(--u)); overflow: hidden;
+  background: var(--paper); color: var(--both);
+  font: 600 calc(6.7 * var(--u))/1.4 Cairo, sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+[lang=ar] { direction: rtl; text-align: right; letter-spacing: 0 }
+[lang=en] { direction: ltr; text-align: left }
+
+@media print {
+  body { container-type: normal; width: 420mm }
+  .poster { --u: 1mm }
+}
+
+/* The title is drawn below in SVG. These headings carry it as text. */
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+.title { position: absolute; inset: 0; width: calc(420 * var(--u)); height: calc(594 * var(--u)) }
+.ar { fill: none; stroke: var(--arabic); stroke-width: 18 }
+.en { fill: none; stroke: var(--english); stroke-width: 12 }
+.ar .solid { fill: var(--arabic); stroke: none }
+.en .solid { fill: var(--english); stroke: none }
+.ar .shadda { stroke-width: 9.5 }
+
+/* Every row has an English half starting at the left edge and an Arabic half
+   starting at the right edge. They meet in the middle. */
+.row { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(14 * var(--u)) }
+[lang=en] strong { color: var(--english) }
+[lang=ar] strong { color: var(--arabic) }
+strong { font-weight: 800 }
+
+/* The dates ride on the waterline between dal and meem. */
+.dates { position: absolute; left: calc(183 * var(--u)); width: calc(147 * var(--u)); bottom: calc(402 * var(--u)); column-gap: calc(8 * var(--u)); font-weight: 700; font-size: calc(10 * var(--u)); line-height: 1.2 }
+.dates b { display: block; font-weight: 900; font-size: calc(27 * var(--u)); line-height: 1.05; white-space: nowrap }
+
+.info { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); top: calc(391 * var(--u)) }
+.lead { font-size: calc(10.2 * var(--u)); font-weight: 700; line-height: 1.3 }
+.program { list-style: none; margin-top: calc(6 * var(--u)) }
+.program .row { padding: calc(2.2 * var(--u)) 0 }
+.night { display: grid; grid-template-columns: calc(51 * var(--u)) 1fr; align-content: start }
+.night strong { font-size: calc(10.2 * var(--u)); line-height: 1.25 }
+.night span { grid-column: 2 }
+.practical { margin-top: calc(5.5 * var(--u)) }
+.practical strong { display: block; font-size: calc(10.2 * var(--u)); line-height: 1.3 }
+.foot { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); bottom: calc(16 * var(--u)); font-size: calc(5.2 * var(--u)); font-weight: 500; line-height: 1.4 }
+</style>
+</head>
+<body>
+<main class="poster">
+  <h1 class="said"><span lang="en">Two Tides</span> <span lang="ar">مدّان</span></h1>
+  <svg class="title" viewBox="0 0 420 594" aria-hidden="true">
+    <!-- Arabic: maddan, "two tides". Right to left: meem, long join, dal, shadda, alef, noon.
+         The word is drawn as connected strokes. Lengthen it only between meem and dal. -->
+    <g class="ar" transform="translate(4 -6)">
+      <path d="M346 206 V175 A21.5 21.5 0 0 1 389 175 V206"/>
+      <path d="M163 212 C162 180 151 158 129 141"/>
+      <path d="M97 30 V221"/>
+      <path d="M67 146 V247 A22 22 0 0 1 23 247 V200"/>
+      <circle cx="42.5" cy="169" r="11" class="solid"/>
+      <path class="shadda" d="M117 95 V105 A8.5 8.5 0 0 0 134 105 V97 M134 105 A8.5 8.5 0 0 0 151 105 V88"/>
+    </g>
+    <!-- English hangs from the same stroke. -->
+    <g class="en" transform="translate(4 -6)">
+      <path d="M134 212 V378 M255 212 V378"/>
+      <path class="solid" d="M118 220 A10 10 0 0 1 128 230 H140 A10 10 0 0 1 150 220 Z M239 220 A10 10 0 0 1 249 230 H261 A10 10 0 0 1 271 220 Z"/>
+      <path d="M154 278 V362.5 A9.5 9.5 0 0 0 173 362.5 V290 M173 362.5 A9.5 9.5 0 0 0 192 362.5 V278"/>
+      <rect x="211" y="284" width="19" height="88" rx="9.5"/>
+      <path d="M277 278 V378 M277 253 V267"/>
+      <path d="M315 243 V378 M315 293.5 A9.5 9.5 0 0 0 296 293.5 V362.5 A9.5 9.5 0 0 0 315 362.5"/>
+      <path d="M334 329 H353 V293.5 A9.5 9.5 0 0 0 334 293.5 V362.5 A9.5 9.5 0 0 0 353 362.5 V346"/>
+      <path d="M392 310 V293.5 A9.5 9.5 0 0 0 373 293.5 V311 C373 331 392 329 392 349 V362.5 A9.5 9.5 0 0 1 373 362.5 V346"/>
+    </g>
+    <!-- The shared stroke: the join between meem and dal, and the bar of both Ts. -->
+    <rect x="120" y="197" width="282" height="18" fill="var(--both)"/>
+  </svg>
+
+  <div class="dates row">
+    <p lang="en"><b>11–13</b>June 2027<br>Friday–Sunday</p>
+    <p lang="ar"><b>١١–١٣</b>يونيو ٢٠٢٧<br>الجمعة–الأحد</p>
+  </div>
+
+  <div class="info">
+    <div class="lead row">
+      <p lang="en">Three evenings of spoken word in Arabic and English, aboard the ferry Samar</p>
+      <p lang="ar">ثلاث أمسيات للكلمة المنطوقة بالعربية والإنجليزية على متن العبّارة «سَمَر»</p>
+    </div>
+    <ol class="program">
+      <li class="row">
+        <div class="night" lang="en"><strong>Fri 11</strong><strong>Names for Water</strong><span>Salma Nouri and Owen Tarrant</span></div>
+        <div class="night" lang="ar"><strong>الجمعة ١١</strong><strong>أسماء للماء</strong><span>سلمى نوري وأوين تارانت</span></div>
+      </li>
+      <li class="row">
+        <div class="night" lang="en"><strong>Sat 12</strong><strong>Letters Home</strong><span>Idris Qassab and Maeve Colloway</span></div>
+        <div class="night" lang="ar"><strong>السبت ١٢</strong><strong>رسائل إلى البيت</strong><span>إدريس قصّاب وميف كولواي</span></div>
+      </li>
+      <li class="row">
+        <div class="night" lang="en"><strong>Sun 13</strong><strong>Open Mic</strong><span>Bring a poem in either language</span></div>
+        <div class="night" lang="ar"><strong>الأحد ١٣</strong><strong>الميكروفون المفتوح</strong><span>أحضروا قصيدة بأيٍّ من اللغتين</span></div>
+      </li>
+    </ol>
+    <div class="practical row">
+      <p lang="en"><strong>Pier 4, East Harbour</strong>Board 7:00 pm, sail 7:30 pm, back 10:15 pm<br>Tickets €14 return, at the pier kiosk</p>
+      <p lang="ar"><strong>الرصيف ٤، الميناء الشرقي</strong>الصعود ٧:٠٠ مساءً، الإبحار ٧:٣٠ مساءً، العودة ١٠:١٥ مساءً<br>التذاكر ١٤ يورو ذهابًا وإيابًا، من كشك الرصيف</p>
+    </div>
+  </div>
+
+  <div class="foot row">
+    <p lang="en">In Arabic, madd is a rising tide and also a vowel held long.<br>Sample poster for a fictional festival.</p>
+    <p lang="ar">كانت كلمة <span lang="en">tide</span> الإنجليزية تعني «الوقت» قديمًا.<br>ملصق نموذجي لمهرجان خيالي.</p>
+  </div>
+</main>
+</body>
+</html>

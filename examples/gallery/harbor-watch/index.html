@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en" data-lights="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port Sallow: bar and berths</title>
+<style>
+@font-face { font-family: B612; font-weight: 400; src: url(fonts/B612-Regular.woff2) format("woff2"); }
+@font-face { font-family: B612; font-weight: 700; src: url(fonts/B612-Bold.woff2) format("woff2"); }
+@font-face { font-family: B612; font-weight: 400; font-style: italic; src: url(fonts/B612-Italic.woff2) format("woff2"); }
+
+/* Colors by role. Day borrows the paper chart: buff ground, blue water, black ink. */
+:root {
+  --page: #e8edec;  --panel: #ffffff;  --ink: #15242c;   --soft: #4d6069;  --line: #b4c1c4;
+  --water: #b9dcea; --deep: #d6ebf2;   --sand: #ecd59b;  --sandline: #7a5c1c; --dot: #b18f45;
+  --hull: #ffffff;  --hullink: #15242c; --cleared: #15242c; --clearedink: #ffffff;
+  --alarm: #bf2413; --onalarm: #ffffff; --alarmwash: #fbe3de; --act: #15242c; --onact: #ffffff;
+  --sound: #4a3710; --shoal: .38; --press: #dfe7e7; --focus: #0a5fd0; --veil: #e8edec;
+}
+/* Night keeps every surface dim so the window beyond the desk stays readable. */
+[data-lights="night"] {
+  --page: #0a1013;  --panel: #11191d;  --ink: #cfc4aa;   --soft: #978f7c;  --line: #2c383c;
+  --water: #12303c; --deep: #0f262f;   --sand: #3d3320;  --sandline: #a68b50; --dot: #64542f;
+  --hull: #1a262b;  --hullink: #cfc4aa; --cleared: #b5aa90; --clearedink: #0a1013;
+  --alarm: #f0694b; --onalarm: #160703; --alarmwash: #35170f; --act: #b5aa90; --onact: #0a1013;
+  --sound: #cfc4aa; --shoal: .2; --press: #1c272c; --focus: #79aee8; --veil: #0a1013;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--page); }
+body { font: 14px/1.45 B612, Verdana, sans-serif; color: var(--ink); height: 100vh; height: 100dvh;
+  display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 356px; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3 { font-size: inherit; font-weight: 700; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Top strip: the three readings that drive everything else */
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px 40px; padding: 12px 20px 10px; flex-wrap: wrap; }
+.place { margin-right: auto; }
+.place h1 { font-size: 18px; line-height: 1.25; }
+.place p, .reading span { color: var(--soft); font-size: 12px; }
+.reading { display: flex; align-items: center; gap: 12px; }
+.reading b { font-size: 30px; line-height: 1; }
+.reading span { line-height: 1.35; display: block; }
+.step { width: 40px; height: 40px; text-align: center; background: var(--panel); font-size: 18px; }
+.step:hover, .lights:hover { background: var(--press); }
+#gauge { font-size: 18px; min-width: 66px; text-align: center; }
+.lights { height: 40px; padding: 0 14px; background: var(--panel); }
+
+/* Chart */
+#chart { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 0 0 12px 20px; min-width: 0; }
+.bar { display: flex; align-items: center; gap: 16px; padding: 6px 0 8px; flex-wrap: wrap; }
+.bar h2 { font-size: 16px; margin-right: auto; }
+.bar small { font-weight: 400; font-size: 13px; color: var(--soft); }
+.watch { display: flex; }
+.watch button { padding: 0 14px; height: 36px; background: var(--panel); color: var(--soft); }
+.watch button[aria-pressed="true"] { background: var(--act); color: var(--onact); }
+#scroll { overflow-x: auto; overflow-y: hidden; min-height: 0; }
+svg { display: block; user-select: none; -webkit-user-select: none; }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .soft { fill: var(--soft); }
+svg .sound { font-style: italic; font-size: 13px; }
+svg .sound { fill: var(--sound); }
+.ship { cursor: grab; touch-action: none; }
+.ship:focus, .stay:focus { outline: none; }
+.ship:focus-visible .ring, .stay:focus-visible .ring { stroke: var(--focus); stroke-width: 3; }
+.ring { fill: none; stroke: none; }
+.dragging, .dragging .ship { cursor: grabbing; }
+.stay { cursor: pointer; }
+
+/* Decisions */
+aside { display: flex; flex-direction: column; min-height: 0; background: var(--panel); margin-left: 16px; }
+aside section { padding: 12px 18px; }
+.decide { flex: 1; overflow-y: auto; min-height: 0; }
+.todo { padding: 0 !important; }
+.todo h2 { padding: 12px 18px 8px; font-size: 16px; }
+.todo button { display: block; width: 100%; padding: 6px 18px 7px; min-height: 44px; line-height: 1.35; }
+.todo button:hover { background: var(--press); }
+.todo button[aria-current="true"] { background: var(--press); }
+.todo button.grave { background: var(--alarmwash); }
+.todo button.grave[aria-current="true"] { background: var(--alarm); color: var(--onalarm); }
+.todo button small { display: block; font-size: 13px; }
+.quiet { padding: 0 18px 10px; color: var(--soft); }
+#ship h3 { font-size: 24px; line-height: 1.15; }
+#ship .spec { color: var(--soft); font-size: 13px; margin: 3px 0 8px; }
+#ship .say { margin-bottom: 10px; }
+#ship .say.bad { color: var(--alarm); font-weight: 700; }
+#ship h4 { font-size: 13px; margin: 12px 0 5px; }
+.opts { display: grid; gap: 4px; }
+.opts button { display: grid; grid-template-columns: 56px 1fr; align-items: baseline; padding: 6px 6px 6px 10px; min-height: 44px; background: var(--page); line-height: 1.35; font-size: 13px; }
+.opts button b { font-size: 16px; }
+.opts button:hover:not([aria-disabled="true"]) { background: var(--press); }
+.opts.berths button { grid-template-columns: 1fr auto; min-height: 36px; }
+.opts.berths button b { font-size: 13px; }
+.opts button[aria-pressed="true"] { background: var(--act); color: var(--onact); }
+.opts button[aria-disabled="true"] { color: var(--soft); background: none; cursor: default; }
+.opts button[aria-disabled="true"] b { font-weight: 400; }
+.time { display: flex; align-items: center; gap: 4px; }
+.time output { font-size: 22px; font-weight: 700; flex: 1; text-align: center; }
+.time button { background: var(--page); height: 44px; width: 50px; flex: none; text-align: center; font-size: 13px; }
+.time button:hover { background: var(--press); }
+#act { padding-top: 8px; }
+#act[hidden] { display: none; }
+.go { width: 100%; min-height: 48px; padding: 8px 14px; background: var(--act); color: var(--onact); font-weight: 700; text-align: center; }
+.go.off { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.why { color: var(--alarm); font-size: 13px; margin-top: 6px; }
+#log { padding-top: 6px !important; padding-bottom: 10px !important; box-shadow: inset 0 1px var(--line); }
+#log header { padding: 0; gap: 4px; margin-bottom: 4px; flex-wrap: nowrap; }
+#log h2 { margin-right: auto; font-size: 13px; }
+#log header button { height: 40px; padding: 0 12px; background: var(--page); font-size: 13px; }
+#log header button:hover { background: var(--press); }
+#log header button:disabled { color: var(--soft); background: none; cursor: default; }
+#log ol { list-style: none; padding: 0; font-size: 13px; }
+#log li { display: grid; grid-template-columns: 50px 1fr; color: var(--soft); padding: 2px 0; }
+#log li:first-child { color: var(--ink); }
+
+/* Short screens keep the choices and controls in sight by dropping repeats */
+@media (min-width: 901px) and (max-height: 840px) {
+  .todo h2 { padding: 6px 18px 4px; }
+  .todo button { min-height: 32px; padding: 5px 18px; }
+  .todo button:not([aria-current]) small { display: none; }
+  aside section { padding: 6px 18px; }
+  #ship h3 { font-size: 20px; }
+  #ship .spec { margin: 0 0 4px; }
+  #ship .say { margin-bottom: 4px; }
+  #ship .say.bad { display: none; }
+  #ship h4 { margin: 6px 0 3px; }
+  .opts { gap: 3px; }
+  .opts button { padding-block: 3px; }
+  .opts:not(.berths) button { font-size: 12px; }
+  .time button { height: 40px; }
+  .go { min-height: 40px; }
+  #act { padding: 2px 18px 6px; }
+  #log { padding: 2px 18px 6px !important; }
+  #log header { margin: 0; }
+  #log li:nth-child(n+2) { display: none; }
+}
+@media (max-width: 1240px) {
+  body { grid-template-columns: minmax(0, 1fr) 316px; }
+  header { gap: 8px 26px; }
+  .reading b { font-size: 24px; }
+  aside { margin-left: 10px; }
+  .time button { width: 46px; }
+}
+@media (max-width: 900px) {
+  body { height: auto; display: flex; flex-direction: column; }
+  header { grid-column: auto; }
+  #chart { padding: 0; }
+  .bar { padding: 6px 16px 8px; }
+  #scroll { height: 640px; }
+  aside, .decide { display: contents; }
+  #todo { order: 1; background: var(--panel); margin-bottom: 8px; }
+  #chart { order: 2; }
+  #ship { order: 3; background: var(--panel); }
+  #ship > * { max-width: 520px; }
+  #act { order: 4; background: var(--panel); }
+  #act > * { max-width: 520px; }
+  #log { order: 5; background: var(--panel); padding-bottom: 24px !important; }
+}
+@media (max-width: 560px) {
+  header { padding: 12px 16px; }
+  .place { width: 100%; }
+  .bar h2 { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="place">
+    <h1>Port Sallow</h1>
+    <p>Bar and berths. Sample data for a fictional harbor.</p>
+  </div>
+  <div class="reading"><b id="clock">09:40</b><span id="watchname"></span></div>
+  <div class="reading"><b id="barnow"></b><span id="barsay"></span></div>
+  <div class="reading" role="group" aria-label="Tide gauge correction">
+    <span>Gauge against<br>prediction</span>
+    <button class="step" id="gdown" aria-label="Lower the correction by 0.1 meters">−</button>
+    <output id="gauge"></output>
+    <button class="step" id="gup" aria-label="Raise the correction by 0.1 meters">+</button>
+  </div>
+  <button class="lights" id="lights"></button>
+</header>
+
+<main id="chart">
+  <div class="bar">
+    <h2>Water over the bar <small>in meters, gauge correction included</small></h2>
+    <div class="watch" role="group" aria-label="Watch shown">
+      <button data-view="0">Day watch 06–18</button>
+      <button data-view="720">Night watch 18–06</button>
+    </div>
+  </div>
+  <div id="scroll"><svg id="svg" role="group" aria-label="Water over the bar and berth plan"></svg></div>
+</main>
+
+<aside>
+  <div class="decide">
+    <section class="todo" id="todo" aria-label="Needs a decision"></section>
+    <section id="ship" aria-label="Selected vessel"></section>
+  </div>
+  <section id="act" aria-label="Clearance"></section>
+  <section id="log" aria-label="Watch log"></section>
+</aside>
+<div class="sr" role="status" id="live"></div>
+
+<script>
+/* ---------- Harbor rules and sample data. Times are minutes after 06:00. ---------- */
+const HW = 295, PERIOD = 745, MEAN = 7.7, RANGE = 2.8;   // predicted depth over the bar, meters
+const MARGIN = 1.0;      // water kept under every keel
+const PASSAGE = 30;      // bar to berth, minutes
+const GAP = 15;          // between any two vessels on the bar
+
+const berths = [
+  { id: "fish",   name: "Fish Quay",    len: 90,  deep: 5.5 },
+  { id: "town",   name: "Town Quay",    len: 110, deep: 6.5 },
+  { id: "stone",  name: "Stone Pier",   len: 150, deep: 9.5 },
+  { id: "grain",  name: "Grain Berth",  len: 180, deep: 10.0 },
+  { id: "timber", name: "Timber Wharf", len: 130, deep: 7.0, shut: [420, 720], why: "Fender repair" },
+  { id: "ferry",  name: "Ferry Steps",  len: 70,  deep: 4.0 },
+];
+let state = {
+  gauge: -0.2,
+  ships: [
+    { id: "perrin", name: "Perrin Dove", kind: "Coaster",         len: 84,  berth: "fish",   in: { t: 65, draft: 4.6, ok: true }, out: { t: 830, draft: 3.8, ready: 790 } },
+    { id: "anselm", name: "Anselm Gray", kind: "Bulk carrier",    len: 168, berth: "grain",  in: { t: 250, draft: 7.6, ok: true }, out: { t: 950, draft: 5.2, ready: 900 } },
+    { id: "tora",   name: "Tora Linde",  kind: "General cargo",   len: 104, berth: "town",   out: { t: 290, draft: 5.8, ready: 240, ok: true } },
+    { id: "maid",   name: "Sallow Maid", kind: "Passenger ferry", len: 62,  berth: "ferry",  out: { t: 365, draft: 2.9, ready: 330 } },
+    { id: "marrow", name: "Marrow Bank", kind: "Bulk carrier",    len: 142, berth: "stone",  out: { t: 490, draft: 8.4, ready: 320 } },
+    { id: "halden", name: "Halden Rose", kind: "General cargo",   len: 118, berth: "stone",  in: { t: 410, draft: 6.2, eta: 380 } },
+    { id: "oyster", name: "Oyster Pike", kind: "General cargo",   len: 78,  berth: null,     in: { t: 585, draft: 4.1, eta: 570 } },
+    { id: "calder", name: "Calder Vane", kind: "Bulk carrier",    len: 156, berth: "grain",  in: { t: 1000, draft: 7.9, eta: 960 } },
+  ],
+  log: [
+    { t: 212, text: "Gauge 0.2 m under prediction." },
+    { t: 186, text: "Marrow Bank books 14:10." },
+  ],
+};
+
+/* ---------- Tide and conflict arithmetic ---------- */
+const depth = (t, g = state.gauge) => MEAN + RANGE * Math.cos((t - HW) / PERIOD * 2 * Math.PI) + g;
+const hhmm = t => { const m = ((Math.floor(t) + 360) % 1440 + 1440) % 1440; return String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const m1 = n => n.toFixed(1) + " m";
+const signed = n => (n > 0.04 ? "+" : n < -0.04 ? "−" : "") + Math.abs(n).toFixed(1) + " m";
+const shipBy = (id, s = state) => s.ships.find(v => v.id === id);
+const berthBy = id => berths.find(b => b.id === id);
+const moves = s => s.ships.flatMap(v => ["in", "out"].filter(d => v[d]).map(d => ({ key: v.id + ":" + d, v, dir: d, ...v[d] })));
+const stay = v => [v.in ? v.in.t + PASSAGE : -60, v.out ? v.out.t - PASSAGE : 1500];
+const deepest = v => Math.max(v.in?.draft ?? 0, v.out?.draft ?? 0);
+const meet = (v, w) => { const [a, b] = stay(v), [c, d] = stay(w); return a < d && b > c; };
+function unfit(v, b) {   // what rules a berth out for a vessel, whoever else is there
+  if (v.len > b.len) return "Too short";
+  if (deepest(v) + 0.5 > b.deep) return "Too shallow";
+  const [a, z] = stay(v);
+  return b.shut && a < b.shut[1] && z > b.shut[0] ? b.why : "";
+}
+const gone = m => m.ok && m.t < now;
+
+const start = Date.now();
+let now = 220;           // the sample watch opens at 09:40 and then runs in real time
+
+function problems(s) {
+  const out = [], all = moves(s);
+  for (const m of all) {
+    if (gone(m)) continue;
+    const have = depth(m.t, s.gauge), need = m.draft + MARGIN, n = m.v.name;
+    const add = (kind, rank, title, text) => out.push({ key: m.key, id: m.v.id, dir: m.dir, kind, rank, title, text });
+    if (have < m.draft) add("bar", 0, `${n} would ground on the bar`, `At ${hhmm(m.t)} there is ${m1(have)} of water and it draws ${m1(m.draft)}.`);
+    else if (have < need - 0.001) add("bar", 0, `${n} is short of water`, `At ${hhmm(m.t)} it has ${m1(have - m.draft)} under the keel. The rule is ${m1(MARGIN)}.`);
+    if (m.t <= now) add("late", 1, `${n} missed its time`, `Booked for ${hhmm(m.t)} and not cleared.`);
+    if (m.eta && m.t < m.eta) add("early", 1, `${n} can’t be here yet`, `Its earliest arrival at the bar is ${hhmm(m.eta)}.`);
+    if (m.ready && m.t < m.ready + PASSAGE) add("early", 1, `${n} isn’t ready`, `Ready at ${hhmm(m.ready)}, so at the bar by ${hhmm(m.ready + PASSAGE)}.`);
+    for (const o of all) if (o.key !== m.key && !gone(o) && Math.abs(o.t - m.t) < GAP && (m.t < o.t || (m.t === o.t && m.key < o.key)))
+      out.push({ key: m.key, id: m.v.id, other: o.v.id, otherKey: o.key, dir: m.dir, kind: "gap", rank: 1, title: `${n} and ${o.v.name} meet on the bar`, text: `${Math.abs(o.t - m.t)} minutes apart. The bar takes one vessel every ${GAP}.` });
+  }
+  for (const v of s.ships) {
+    if (!v.berth) out.push({ key: v.id + ":in", id: v.id, dir: "in", kind: "none", rank: 3, title: `${v.name} has no berth`, text: `Due alongside at ${hhmm(v.in.t + PASSAGE)}.` });
+    else {
+      const b = berthBy(v.berth), bad = unfit(v, b), [a, z] = stay(v);
+      if (bad) out.push({ key: v.id + (v.in ? ":in" : ":out"), id: v.id, dir: v.in ? "in" : "out", kind: "unfit", rank: 2, berth: b.id, title: `${v.name} can’t use ${b.name}`,
+        ...(bad === b.why ? { span: [Math.max(a, b.shut[0]), Math.min(z, b.shut[1])], text: `${b.name} is shut ${hhmm(b.shut[0])}–${hhmm(b.shut[1])}. ${b.why}.` } : { text: `${bad}: ${b.len} m long, ${m1(b.deep)} deep.` }) });
+    }
+    if (v.berth) for (const w of s.ships) if (w.berth === v.berth && w.id !== v.id && meet(v, w)) {
+      const [a, b] = stay(v), [c, d] = stay(w);
+      if (a > c || (a === c && v.id > w.id)) out.push({ key: v.id + ":in", id: v.id, other: w.id, dir: "in", kind: "berth", rank: 2, span: [a, Math.min(b, d)], berth: v.berth,
+        title: `${v.name} has to wait for ${berthBy(v.berth).name}`, text: `Alongside at ${hhmm(a)}. ${w.name} leaves at ${hhmm(d)}.` });
+    }
+  }
+  return out.sort((a, b) => a.rank - b.rank);
+}
+const touches = (p, id) => p.id === id || p.other === id;
+
+function clearSpans(draft, from, to) {          // where the bar has enough water
+  const need = draft + MARGIN, spans = []; let open = null;
+  for (let t = from; t <= to; t++) {
+    const ok = depth(t) >= need;
+    if (ok && open === null) open = t;
+    if ((!ok || t === to) && open !== null) { spans.push([open, t]); open = null; }
+  }
+  return spans;
+}
+function withTime(key, t) {
+  const [id, dir] = key.split(":"), s = structuredClone(state), m = shipBy(id, s)[dir];
+  m.t = t; m.ok = false; return s;
+}
+function options(key) {                         // times that work, grouped by tide
+  const [id, dir] = key.split(":"), booked = shipBy(id)[dir].t, groups = [];
+  const before = problems(state).length;
+  for (let t = Math.ceil((now + 5) / 5) * 5; t <= 1410; t += 5) {
+    const bad = problems(withTime(key, t)).filter(p => (p.key === key || p.otherKey === key) && ["bar", "gap", "early", "late"].includes(p.kind));
+    if (bad.length) continue;
+    const g = groups.at(-1);
+    if (g && t - g.at(-1) < 120) g.push(t); else groups.push([t]);
+  }
+  const picks = [];
+  for (const g of groups) {
+    const most = g.reduce((a, b) => depth(b) > depth(a) + 0.001 ? b : a), near = g.reduce((a, b) => Math.abs(b - booked) < Math.abs(a - booked) ? b : a);
+    const late = groups.indexOf(g) > 0 ? "next tide" : "";
+    picks.push({ t: most, tag: late ? "Next tide" : "Most water this tide" });
+    if (Math.abs(most - near) > 10 && !late) picks.push({ t: near, tag: near === g.at(-1) ? "Last safe time this tide" : near === g[0] ? "First safe time" : "Closest to the booking" });
+  }
+  return picks.slice(0, 3).sort((a, b) => a.t - b.t).map(p => {
+    const left = problems(withTime(key, p.t)), v = shipBy(id);
+    const fixed = before - left.length, snag = left.find(q => q.kind === "berth" && touches(q, id)), shut = left.find(q => q.kind === "unfit" && q.id === id);
+    const under = depth(p.t) - v[dir].draft;
+    return { ...p, note: `${m1(under)} under keel.` + (shut ? ` ${berthBy(shut.berth).name} won’t do.` : snag?.id === id ? ` Berth still taken.` : snag ? ` Blocks ${shipBy(snag.id).name}.` : fixed > 1 ? ` Frees ${berthBy(v.berth)?.name ?? "the berth"}.` : "") };
+  });
+}
+
+/* ---------- Changes, undo and redo ---------- */
+let undo = [], redo = [], sel = "marrow:out", view = 0, ghost = null, drag = null, why = "", lastMerge = "", lastAt = 0;
+const snap = () => structuredClone(state);
+function change(text, fn, merge = "") {
+  const again = merge && merge === lastMerge && Date.now() - lastAt < 1500;   // repeated nudges undo as one
+  if (again) state.log.shift(); else undo.push({ state: snap(), text, sel });
+  undo.at(-1).text = text;
+  redo = []; fn(state);
+  state.log.unshift({ t: now, text });
+  lastMerge = merge; lastAt = Date.now(); why = ""; ghost = null;
+  draw(); say(text + " " + summary());
+}
+function step(from, to, word) {
+  const e = from.pop(); if (!e) return;
+  to.push({ state: snap(), text: e.text, sel });
+  const log = state.log; state = e.state; sel = e.sel; lastMerge = ""; why = ""; ghost = null;
+  if (word === "Undone") state.log = [{ t: now, text: `Undone: ${e.text}` }, ...state.log];
+  showSel(); draw(); say(`${word}: ${e.text} ${summary()}`);
+}
+const summary = () => { const n = problems(state).length; return n ? `${n} ${n > 1 ? "things need" : "thing needs"} a decision.` : "Nothing needs a decision."; };
+const say = t => { live.textContent = t; };
+function moveTo(key, t, merge) {
+  const [id, dir] = key.split(":"), v = shipBy(id), was = v[dir];
+  t = Math.max(0, Math.min(1435, Math.round(t / 5) * 5));
+  if (t === was.t || gone({ ...was })) return draw();
+  change(`${v.name} moved to ${hhmm(t)}.${was.ok ? " Clearance withdrawn." : ""}`, () => { was.t = t; was.ok = false; }, merge && "move" + key);
+}
+function pick(key) { if (sel !== key) { sel = key; why = ""; ghost = null; } showSel(); draw(); }
+function showSel() { const [id, d] = sel.split(":"); const t = shipBy(id)[d].t; view = t >= 720 ? 720 : 0; wantScroll = true; }
+
+/* ---------- Drawing ---------- */
+const $ = id => document.getElementById(id);
+const svg = $("svg"), live = $("live"), scroller = $("scroll");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+let geo = {}, wantScroll = true;
+
+/* A hull seen from the bow, hanging from the waterline by its true draft. Width is not to scale. */
+function hull(x, d, w, fill, ink, extra = "") {
+  const top = geo.surf, k = top + d, h = w / 2, r = Math.min(10, d / 3);
+  return `<path d="M${x - h - 5} ${top - 22}Q${x - h - 1} ${top - 12} ${x - h} ${top + 4}V${k - r}Q${x - h + 1} ${k} ${x} ${k}Q${x + h - 1} ${k} ${x + h} ${k - r}V${top + 4}Q${x + h + 1} ${top - 12} ${x + h + 5} ${top - 22}Q${x} ${top - 30} ${x - h - 5} ${top - 22}Z" fill="${fill}" stroke="${ink}" stroke-width="1.5" ${extra}/>`;
+}
+function marks(x, d, w, ink) {   // draft marks up the stem, one per meter
+  let s = `<path d="M${x} ${geo.surf - 19}v12M${x - 4} ${geo.surf - 10}q4 6 8 0" fill="none" stroke="${ink}" stroke-width="1.5"/>`;   // stem and anchor
+  for (let y = geo.surf + geo.mpx; y < geo.surf + d - 24; y += geo.mpx) s += `<path d="M${x - 4} ${y}h8" stroke="${ink}" stroke-width="1.5"/>`;
+  return s;
+}
+function draw(chartOnly = false) {
+  const focusKey = document.activeElement?.dataset?.focus;
+  const S = drag?.moved ? withTime(drag.key, drag.t) : state, P = problems(S);   // while dragging, everything shows the trial time
+  const narrow = innerWidth <= 900;
+  const W = Math.max(scroller.clientWidth, innerWidth < 700 ? 960 : 640), H = Math.max(scroller.clientHeight, 520);
+  const pad = narrow ? 12 : 0, gut = 124 + pad, right = 14, labels = 96, axis = 30, row = Math.min(46, Math.max(36, (H - 380) / 6)), berthH = row * berths.length;
+  geo = { gut, W, pm: (W - gut - right) / 720 };
+  const X = t => gut + (t - view) * geo.pm;
+  const inView = t => t >= view - 1 && t <= view + 720;
+  const all = moves(S);
+  const shown = all.filter(m => inView(m.t)).sort((a, b) => a.t - b.t), tags = {};   // in time order, so tab order follows the watch
+  // Labels sit on either side of their line and stack only as high as it takes to keep text and lines apart.
+  const crosses = (p, q) => (p.lane === q.lane && p.tx < q.tx + q.w && q.tx < p.tx + p.w) || (q.lane > p.lane && q.x > p.tx - 5 && q.x < p.tx + p.w) || (p.lane > q.lane && p.x > q.tx - 5 && p.x < q.tx + q.w);
+  const placed = []; let lanes = 1, budget = 0;
+  const place = i => {
+    if (i === shown.length) return true;
+    if (budget-- < 0) return false;
+    const m = shown[i], x = X(m.t), line2 = gone(m) ? `${hhmm(m.t)} crossed` : `${hhmm(m.t)} ${m.dir}${m.ok ? " ✓" : ""}`;
+    const w = Math.max(m.v.name.length * 7.9, line2.length * 7.2) + 8;
+    for (let lane = 0; lane < lanes; lane++) for (const tx of [x - 14, x + 14 - w, x + 5, x - 5 - w]) {
+      const p = { x, tx, w, line2, lane };
+      if (tx < gut || tx + w > W || placed.some(q => crosses(p, q))) continue;
+      placed[i] = tags[m.key] = p; if (place(i + 1)) return true; placed.length = i;
+    }
+    return false;
+  };
+  for (; lanes <= shown.length; lanes++) { placed.length = 0; budget = 3000; if (place(0)) break; }
+  const surf = labels + 26 + Math.max(0, lanes - 3) * 32, floor = H - berthH - axis - 4, mpx = (floor - surf) / 12;
+  Object.assign(geo, { surf, mpx });
+  const Y = m => surf + m * mpx;
+  const cur = all.find(m => m.key === sel), badKeys = new Set(P.filter(p => ["bar", "gap", "early", "late"].includes(p.kind)).flatMap(p => [p.key, p.otherKey]));
+  let s = `<defs>
+    <pattern id="stip" width="13" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="var(--dot)"/><circle cx="8.5" cy="8" r="1" fill="var(--dot)"/></pattern>
+    <pattern id="hat" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="7" fill="var(--alarm)"/></pattern>
+    <pattern id="shut" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.5" height="8" fill="var(--line)"/></pattern>
+    <clipPath id="plot"><rect x="${gut}" y="0" width="${W - gut - right}" height="${H}"/></clipPath>`;
+  let curve = ""; for (let t = view; t <= view + 720; t += 6) curve += `L${X(t).toFixed(1)} ${Y(depth(t)).toFixed(1)}`;
+  const sand = `M${gut} ${floor}${curve}L${X(view + 720)} ${floor}Z`;
+  s += `<clipPath id="sandclip"><path d="${sand}"/></clipPath></defs>`;
+  // water and sand
+  s += `<rect x="${gut}" y="${surf}" width="${W - gut - right}" height="${floor - surf}" fill="var(--water)"/>`;
+  const spans = clearSpans(cur.draft, view, view + 720), need = Y(cur.draft + MARGIN);
+  for (const [a, b] of spans) s += `<rect x="${X(a)}" y="${surf}" width="${X(b) - X(a)}" height="${floor - surf}" fill="var(--deep)"/>`;
+  s += `<path d="${sand}" fill="var(--sand)"/><path d="${sand}" fill="url(#stip)"/>`;
+  s += `<g clip-path="url(#sandclip)"><rect x="${gut}" y="${surf}" width="${W - gut - right}" height="${need - surf}" fill="var(--sandline)" opacity="var(--shoal)"/></g>`;
+  s += `<path d="M${curve.slice(1)}" fill="none" stroke="var(--sandline)" stroke-width="2"/>`;
+  s += `<path d="M${gut} ${surf}H${W - right}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  // the line this vessel needs, and when the bar gives it
+  s += `<path d="M${gut} ${need}H${W - right}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="7 5"/>`;
+  for (const [a, b] of spans) {
+    const x1 = X(a), x2 = X(b);
+    s += `<path d="M${x1} ${surf}V${Y(depth(a))}M${x2} ${surf}V${Y(depth(b))}" stroke="var(--ink)" stroke-width="1"/>`;
+  }
+  // direct label for the selected vessel's window
+  const label = spans.length ? spans.map(([a, b]) => { const full = a === view && b === view + 720; return full ? "Enough water all watch" : a === view ? `Enough water until ${hhmm(b)}` : b === view + 720 ? `Enough water from ${hhmm(a)}` : `Enough water ${hhmm(a)}–${hhmm(b)}`; }) : ["Never enough water in this watch"];
+  const lw = `${esc(cur.v.name)} needs ${m1(cur.draft + MARGIN)}. ${label.join(", ")}.`;
+  const from = (W - right - lw.length * 7.2 - gut) / geo.pm + view;         // set it in the sand, clear of the curve and any keel
+  let ly = need + 18;
+  for (let t = Math.max(view, from); t <= view + 720; t += 10) ly = Math.max(ly, Y(depth(t)) + 18);
+  for (const m of shown) if (m.t > from - 20) ly = Math.max(ly, Y(m.draft) + 18);
+  ly = Math.min(ly, floor - 8);
+  const sy = t => Y(Math.max(depth(t), depth(t - 14), depth(t + 14))) + 18;   // below the curve even where it is steep
+  // soundings printed in the water, as on a chart
+  for (let t = view + 60; t < view + 720; t += 60) if (!all.some(m => Math.abs(m.t - t) < 28 && m.draft + 1.9 > depth(t)) && Math.abs(sy(t) - 5 - need) > 13 && (t < from - 25 || Math.abs(sy(t) - ly) > 18))
+    s += `<text class="sound" x="${X(t)}" y="${sy(t)}" text-anchor="middle">${depth(t).toFixed(1)}</text>`;
+  // hour axis and grid through the berths
+  const by = floor + axis;
+  for (let i = 0; i < berths.length; i++) s += `<rect x="${gut}" y="${by + i * row}" width="${W - gut - right}" height="${row - 3}" fill="var(--panel)"/>`;
+  for (let t = view; t <= view + 720; t += 60) {
+    if (!inView(now) || Math.abs(X(t) - X(now)) > 32) s += `<text x="${X(t)}" y="${floor + 20}" text-anchor="${t === view ? "start" : t === view + 720 ? "end" : "middle"}">${hhmm(t).slice(0, 2)}</text>`;
+    if (t > view && t < view + 720) s += `<path d="M${X(t)} ${by}v${berthH - 3}" stroke="var(--page)" stroke-width="1.5"/>`;
+  }
+  // berth stays
+  s += `<g clip-path="url(#plot)">`;
+  berths.forEach((b, i) => { if (b.shut) { const y = by + i * row; s += `<rect x="${X(b.shut[0])}" y="${y}" width="${X(b.shut[1]) - X(b.shut[0])}" height="${row - 3}" fill="url(#shut)"/><rect x="${X(b.shut[0]) + 8}" y="${y + row / 2 - 11}" width="94" height="18" fill="var(--panel)"/><text class="soft" x="${X(b.shut[0]) + 12}" y="${y + row / 2 + 3}">${b.why}</text>`; } });
+  for (const v of S.ships) {
+    if (!v.berth) continue;
+    const [a, b] = stay(v), i = berths.findIndex(q => q.id === v.berth), y = by + i * row + 4, h = row - 11;
+    if (b < view || a > view + 720) continue;
+    const x1 = Math.max(X(a), gut - 6), x2 = Math.max(x1 + 4, Math.min(X(b), W)), on = v.id === cur.v.id;
+    const key = v.in && a >= view - 60 ? v.id + ":in" : v.out ? v.id + ":out" : v.id + ":in";
+    // passage between bar and berth
+    for (const d of ["in", "out"]) if (v[d] && inView(v[d].t)) s += `<path d="M${X(v[d].t)} ${by - 4}V${y + h / 2}H${d === "in" ? x1 : x2}" fill="none" stroke="var(--ink)" stroke-width="${on ? 2 : 1}" opacity="${on ? 1 : .35}"/><circle cx="${X(v[d].t)}" cy="${by - 4}" r="${on ? 3.5 : 2}" fill="var(--ink)" opacity="${on ? 1 : .5}"/>`;
+    s += `<g class="stay" tabindex="0" role="button" data-focus="stay-${v.id}" data-pick="${key}" aria-label="${esc(v.name)} at ${berthBy(v.berth).name}, ${a < 0 ? "already alongside" : "from " + hhmm(a)}, ${v.out ? "until " + hhmm(b) : "no departure booked"}">
+      <rect x="${x1}" y="${y}" width="${x2 - x1}" height="${h}" fill="var(--page)" stroke="var(--ink)" stroke-width="${on ? 2.5 : 1}"/>
+      <text x="${Math.max(x1, gut) + 8}" y="${y + h / 2 + 4.5}" ${on ? 'font-weight="700"' : ""}>${x2 - Math.max(x1, gut) > v.name.length * 7.6 + 12 && !P.some(p => p.span && p.id === v.id && p.span[1] > view) ? esc(v.name) : ""}</text>
+      <rect class="ring" x="${x1 - 3}" y="${y - 3}" width="${x2 - x1 + 6}" height="${h + 6}"/></g>`;
+  }
+  for (const p of P) if (p.span) {
+    const i = berths.findIndex(q => q.id === p.berth), y = by + i * row + 4;
+    s += `<g pointer-events="none"><rect x="${X(p.span[0])}" y="${y}" width="${Math.max(6, X(p.span[1]) - X(p.span[0]))}" height="${row - 11}" fill="var(--alarmwash)" stroke="var(--alarm)" stroke-width="2"/><rect x="${X(p.span[0])}" y="${y}" width="${Math.max(6, X(p.span[1]) - X(p.span[0]))}" height="${row - 11}" fill="url(#hat)"/></g>`;
+    const v = shipBy(p.id), x = X(p.span[1]) + 8;
+    if (x > gut && x < W - 100) s += `<text pointer-events="none" x="${x}" y="${y + (row - 11) / 2 + 4.5}">${esc(v.name)}</text>`;
+  }
+  s += `</g>`;
+  // what has already happened
+  if (now > view) { const x = Math.min(X(now), W - right); s += `<rect x="${gut}" y="${surf}" width="${x - gut}" height="${H - surf}" fill="var(--veil)" opacity=".5" pointer-events="none"/>`; }
+  if (inView(now)) s += `<g pointer-events="none"><path d="M${X(now)} ${surf}V${H - 4}" stroke="var(--ink)" stroke-width="3"/><rect x="${X(now) - 21}" y="${floor + 5}" width="42" height="21" fill="var(--ink)"/><text x="${X(now)}" y="${floor + 20}" text-anchor="middle" style="fill:var(--page);font-weight:700">Now</text></g>`;
+  // ghost of a time being considered
+  if (ghost !== null && inView(ghost)) { const d = cur.draft * mpx, x = X(ghost); s += `<g pointer-events="none">${hull(x, d, 28, "none", "var(--ink)", 'stroke-dasharray="4 3"')}</g>`; }
+  // vessels, in time order so tab order follows the watch
+  for (const m of shown) {
+    const x = X(m.t), d = m.draft * mpx, on = m.key === sel, bad = badKeys.has(m.key), past = gone(m);
+    const fill = bad ? "var(--alarm)" : m.ok ? "var(--cleared)" : "var(--hull)", ink = bad ? "var(--onalarm)" : m.ok ? "var(--clearedink)" : "var(--hullink)";
+    const { tx, w: tw, line2, lane } = tags[m.key], ty = surf - 46 - lane * 32;
+    s += `<g class="ship" tabindex="0" role="slider" data-focus="ship-${m.key}" data-ship="${m.key}" aria-label="${esc(m.v.name)}, ${m.dir === "in" ? "inbound" : "outbound"}, bar time" aria-valuemin="0" aria-valuemax="1435" aria-valuenow="${m.t}" aria-valuetext="${hhmm(m.t)}, ${m1(depth(m.t) - m.draft)} under the keel${bad ? ", conflict" : m.ok ? ", cleared" : ""}" ${past ? 'aria-disabled="true" opacity=".55"' : ""}>
+      <path d="M${x} ${ty + 19}V${surf - 25}" stroke="var(--ink)" stroke-width="1"/>
+      ${on ? `<rect x="${x - 14}" y="${surf + d}" width="28" height="${MARGIN * mpx}" fill="${bad ? "var(--alarmwash)" : "var(--panel)"}" stroke="${bad ? "var(--alarm)" : "var(--ink)"}" stroke-width="1.5" stroke-dasharray="3 3"/>` : ""}
+      ${hull(x, d, 28, fill, bad ? "var(--panel)" : "var(--ink)", on ? 'style="stroke-width:3"' : "")}${marks(x, d, 28, ink)}
+      <text x="${x}" y="${surf + d - 9}" text-anchor="middle" style="fill:${ink};font-weight:700">${m.draft.toFixed(1)}</text>
+      <rect x="${x - 22}" y="${surf - 26}" width="44" height="${d + 34}" fill="transparent"/>
+      <rect class="ring" x="${x - 22}" y="${surf - 32}" width="44" height="${d + 40}"/>
+      <rect x="${tx - 3}" y="${ty - 13}" width="${tw}" height="32" fill="transparent"/>
+      <text x="${tx}" y="${ty}" style="font-weight:700;font-size:13px${bad ? ";fill:var(--alarm)" : ""}">${esc(m.v.name)}</text>
+      <text x="${tx}" y="${ty + 15}" ${bad ? 'style="fill:var(--alarm)"' : 'class="soft"'}>${line2}</text></g>`;
+  }
+  s += `<g pointer-events="none"><text x="${W - right - 8}" y="${ly}" text-anchor="end" font-weight="700" style="paint-order:stroke;stroke:var(--sand);stroke-width:5px;stroke-linejoin:round">${lw}</text></g>`;
+  // left gutter stays put while the plan scrolls
+  s += `<g id="gutter" class="gutter"><rect x="0" y="0" width="${gut}" height="${H}" fill="var(--page)"/>`;
+  for (let m = 0; m <= 12; m += 2) s += `<text class="soft" x="${gut - 10}" y="${Y(m) + 4}" text-anchor="end">${m ? m : "Waterline"}</text><path d="M${gut - 6} ${Y(m)}h6" stroke="var(--soft)"/>`;
+  s += `<text class="soft" x="${pad}" y="${Y(2) + 4}">Meters</text><text class="soft" x="${pad}" y="${Y(2) + 19}">down</text>`;
+  berths.forEach((b, i) => s += `<text x="${pad}" y="${by + i * row + row / 2 - 4}" style="font-weight:700;font-size:13px">${b.name}</text><text class="soft" x="${pad}" y="${by + i * row + row / 2 + 11}" style="font-size:12px">${b.len} m long, ${b.deep.toFixed(1)}</text>`);
+  s += `</g>`;
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  if (wantScroll && W > scroller.clientWidth) scroller.scrollLeft = X(cur.t) - gut / 2 - scroller.clientWidth / 2;
+  wantScroll = false; stick();
+  if (chartOnly === true) return;
+  panels(P, cur);
+  if (focusKey) document.querySelector(`[data-focus="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+}
+const stick = () => $("gutter")?.setAttribute("transform", `translate(${scroller.scrollLeft} 0)`);
+
+function panels(probs, cur) {
+  // readings
+  $("clock").textContent = hhmm(now);
+  $("watchname").innerHTML = now < 720 ? "Day watch<br>until 18:00" : "Night watch<br>until 06:00";
+  const d0 = depth(now), rising = depth(now + 2) > d0; let turn = now; while ((depth(turn + 1) > depth(turn)) === rising) turn++;
+  $("barnow").textContent = m1(d0);
+  $("barsay").innerHTML = `on the bar, ${rising ? "rising" : "falling"}<br>${rising ? "High" : "Low"} ${hhmm(turn)}, ${m1(depth(turn))}`;
+  $("gauge").textContent = signed(state.gauge);
+  const night = document.documentElement.dataset.lights === "night";
+  $("lights").textContent = night ? "Lights up" : "Dim for night";
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.view === view));
+  // decisions
+  $("todo").innerHTML = `<h2>${probs.length ? `${probs.length} to decide` : "Nothing to decide"}</h2>` +
+    (probs.length ? probs.map((p, i) => `<button data-focus="todo-${i}" data-pick="${p.key}" class="${p.rank < 2 ? "grave" : ""}" ${p.key === sel ? 'aria-current="true"' : ""}><b>${esc(p.title)}</b><small>${esc(p.text)}</small></button>`).join("")
+      : `<p class="quiet">Every booked crossing has water and every vessel has a berth.</p>`);
+  // selected vessel
+  const v = cur.v, m = v[cur.dir], mine = probs.filter(p => p.key === sel || p.otherKey === sel), serious = mine.filter(p => ["bar", "gap", "early", "late"].includes(p.kind)), past = gone(m);
+  const have = depth(m.t), under = have - m.draft;
+  let act = "", h = `<h3>${esc(v.name)}</h3><p class="spec">${v.kind}, ${v.len} m, ${cur.dir}${v.berth ? (cur.dir === "in" ? " to " : " from ") + berthBy(v.berth).name : ""}</p>`;
+  h += serious.length ? `<p class="say bad">${under < 0 ? `The keel would be ${m1(-under)} into the sand at ${hhmm(m.t)}.` : esc(serious[0].text)}</p>`
+    : `<p class="say">${past ? "Crossed" : m.ok ? "Cleared to cross" : "Can cross"} at ${hhmm(m.t)} with ${m1(under)} under the keel.${mine.length ? " " + (mine[0].kind === "none" ? "No berth yet." : esc(mine[0].text)) : ""}</p>`;
+  if (!past) {
+    if (serious.length) { const o = options(sel);
+      h += `<h4>${o.length ? "Times that work" : "No safe time before 05:30"}</h4><div class="opts">` + o.map((q, i) => `<button data-focus="opt-${i}" data-time="${q.t}"><b>${hhmm(q.t)}</b><span>${q.tag}<br>${esc(q.note)}</span></button>`).join("") + `</div>`; }
+    h += `<h4>Bar time</h4><div class="time"><button data-focus="n30" data-nudge="-30">−30</button><button data-focus="n5" data-nudge="-5">−5</button><output>${hhmm(m.t)}</output><button data-focus="p5" data-nudge="5">+5</button><button data-focus="p30" data-nudge="30">+30</button></div>`;
+    if (cur.dir === "in") {
+      h += `<h4>Berth</h4><div class="opts berths">` + berths.map(b => { const r = refuse(v, b); return `<button data-focus="b-${b.id}" data-berth="${b.id}" aria-pressed="${v.berth === b.id}" ${r && v.berth !== b.id ? 'aria-disabled="true"' : ""}><b>${b.name}</b><span>${v.berth === b.id ? (r || "Assigned") : r || "Free"}</span></button>`; }).join("") + `</div>`;
+    }
+    act += m.ok ? `<button class="go off" data-focus="go" data-clear="0">Withdraw clearance</button>`
+      : `<button class="go ${mine.length ? "off" : ""}" data-focus="go" data-clear="1">Clear to cross at ${hhmm(m.t)}</button>`;
+    if (why) act += `<p class="why" role="alert">${esc(why)}</p>`;
+  }
+  $("ship").innerHTML = h; $("act").innerHTML = act; $("act").hidden = !act;
+  // log
+  $("log").innerHTML = `<header><h2>Watch log</h2><button data-focus="undo" id="undo" ${undo.length ? "" : "disabled"} title="${undo.length ? esc(undo.at(-1).text) : ""}">Undo</button><button data-focus="redo" id="redo" ${redo.length ? "" : "disabled"}>Redo</button></header>
+    <ol>${state.log.slice(0, 2).map(l => `<li><span>${hhmm(l.t)}</span><span>${esc(l.text)}</span></li>`).join("")}</ol>`;
+}
+function refuse(v, b) {         // why a berth won't do, or an empty string
+  const bad = unfit(v, b);
+  if (bad) return bad;
+  const a = stay(v)[0], w = state.ships.find(o => o.id !== v.id && o.berth === b.id && meet(v, o));
+  if (!w) return "";
+  const [c, d] = stay(w);
+  return c > a ? `${w.name} from ${hhmm(c)}` : d > 1440 ? `${w.name} is there` : `${w.name} to ${hhmm(d)}`;
+}
+
+/* ---------- Input ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, .stay"); if (!b || b.closest(".ship")) return;
+  const D = b.dataset, [id, dir] = sel.split(":"), v = shipBy(id);
+  if (D.pick) pick(D.pick);
+  else if (D.view) { view = +D.view; draw(); }
+  else if (D.time) moveTo(sel, +D.time);
+  else if (D.nudge) moveTo(sel, v[dir].t + +D.nudge, true);
+  else if (D.berth) {
+    const berth = berthBy(D.berth), r = refuse(v, berth);
+    if (v.berth === berth.id) return;
+    if (r) { why = `${berth.name} won’t do for ${v.name}. ${r}.`; draw(); }
+    else change(`${v.name} given ${berth.name}.`, () => { v.berth = berth.id; });
+  }
+  else if (D.clear) {
+    const m = v[dir], stop = problems(state).find(p => (p.key === sel || p.otherKey === sel));
+    if (D.clear === "0") change(`${v.name}: clearance withdrawn.`, () => { m.ok = false; });
+    else if (stop) { why = `Not cleared. ${stop.title}.`; draw(); }
+    else change(`${v.name} cleared to cross at ${hhmm(m.t)}.`, () => { m.ok = true; });
+  }
+  else if (b.id === "undo") step(undo, redo, "Undone");
+  else if (b.id === "redo") step(redo, undo, "Redone");
+  else if (b.id === "gdown" || b.id === "gup") {
+    const g = Math.round(Math.max(-1.5, Math.min(1.5, state.gauge + (b.id === "gup" ? .1 : -.1))) * 10) / 10;
+    if (g !== state.gauge) change(`Gauge correction set to ${signed(g)}.`, () => { state.gauge = g; }, "gauge");
+  }
+  else if (b.id === "lights") { const n = document.documentElement.dataset.lights === "night" ? "day" : "night"; document.documentElement.dataset.lights = n; try { localStorage.setItem("harbor-lights", n); } catch {} draw(); }
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? step(redo, undo, "Redone") : step(undo, redo, "Undone"); return; }
+  if (e.key === "Escape" && drag) { drag = null; svg.classList.remove("dragging"); draw(); return; }
+  const s = e.target.closest?.(".ship, .stay"); if (!s) return;
+  if (s.dataset.pick) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(s.dataset.pick); } return; }
+  const key = s.dataset.ship, [id, dir] = key.split(":"), by = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -30, PageUp: 30 }[e.key];
+  if (by) { e.preventDefault(); sel = key; moveTo(key, shipBy(id)[dir].t + by * (e.shiftKey ? 6 : 1), true); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(key); }
+});
+svg.addEventListener("pointerdown", e => {
+  const s = e.target.closest(".ship"); if (!s || e.button) return;
+  const key = s.dataset.ship, [id, dir] = key.split(":");
+  drag = { key, x: e.clientX, from: shipBy(id)[dir].t, t: shipBy(id)[dir].t, moved: false, fixed: gone(shipBy(id)[dir]) };
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener("pointermove", e => {
+  if (!drag || drag.fixed) return;
+  const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) < 5) return;
+  if (!drag.moved) { drag.moved = true; sel = drag.key; why = ""; svg.classList.add("dragging"); }
+  const t = Math.max(view, Math.min(view + 715, Math.round((drag.from + dx / geo.pm) / 5) * 5));
+  if (t !== drag.t || !drag.drawn) { drag.t = t; drag.drawn = true; draw(); }
+});
+svg.addEventListener("pointerup", () => { if (!drag) return; const d = drag; drag = null; svg.classList.remove("dragging"); d.moved ? moveTo(d.key, d.t) : pick(d.key); document.querySelector(`[data-ship="${d.key}"]`)?.focus({ preventScroll: true }); });
+svg.addEventListener("pointercancel", () => { drag = null; svg.classList.remove("dragging"); draw(); });
+// pointing at a suggested time shows the vessel there
+const showGhost = t => { if (t !== ghost && !drag) { ghost = t; draw(true); } };
+for (const type of ["pointerover", "focusin"]) $("ship").addEventListener(type, e => { const o = e.target.closest("[data-time]"); showGhost(o ? +o.dataset.time : null); });
+$("ship").addEventListener("pointerleave", () => showGhost(null));
+scroller.addEventListener("scroll", stick);
+new ResizeObserver(() => draw()).observe(scroller);
+setInterval(() => { const n = 220 + Math.floor((Date.now() - start) / 60000); if (n !== now && !drag) { now = n; draw(); } }, 1000);
+try { document.documentElement.dataset.lights = localStorage.getItem("harbor-lights") || "day"; } catch {}
+document.fonts?.ready.then(() => draw()); draw();
+</script>
+</body>
+</html>

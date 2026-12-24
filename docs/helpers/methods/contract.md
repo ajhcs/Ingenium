@@ -1,6 +1,6 @@
 # Shared study contract
 
-<!-- Modified review paragraph below adapts Impeccable e3083ac3301e4d10517dd6cb58ab645bc2cb6e1b under Apache-2.0. See ../../LICENSE-IMPECCABLE and ../../NOTICE-IMPECCABLE. Other original guidance remains MIT. -->
+<!-- Modified review paragraph below adapts Impeccable e3083ac3301e4d10517dd6cb58ab645bc2cb6e1b under Apache-2.0. See ../LICENSE-IMPECCABLE and ../NOTICE-IMPECCABLE. Other original guidance remains MIT. -->
 
 Keep the representative content in one editable source. A rename updates linked views without changing subject identity. Layout and styling leave the underlying data intact. For model-backed work, use [connected sketches](../interaction-sketches.md) to check the native bindings and acceptance procedures.
 

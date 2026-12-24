@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One More Page: One More Stop</title>
+<style>
+@font-face { font-family: ABeeZee; src: url(fonts/ABeeZee-Regular.ttf); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #0f1738; }
+body { font-family: ABeeZee, "Comic Neue", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+#words { position: fixed; pointer-events: none; color: var(--say); transition: opacity .25s;
+  left: max(4.6vw, env(safe-area-inset-left)); top: max(5.5vh, env(safe-area-inset-top)); width: min(48vw, 600px);
+  font-size: clamp(17px, min(2.55vw, 3.7vh), 38px); line-height: 1.42; }
+#words.moving { opacity: 0; transition-duration: .12s; }
+#words p { margin-bottom: .18em; text-wrap: pretty; }
+#words h1 { font-size: 3.5em; line-height: .98; font-weight: 400; letter-spacing: -.02em; margin-bottom: .16em; white-space: nowrap; }
+
+/* The ticket holds the child's line. Pim's face marks it for someone who can't read yet. */
+.ticket { display: inline-flex; align-items: center; gap: .42em; margin-top: .55em; padding: .3em .85em .3em .5em; color: #a81f2b;
+  font-size: calc(1.36em * var(--loud, 1)); line-height: 1.15; transform: rotate(-1.6deg); transform-origin: left;
+  background: radial-gradient(circle at 0 50%, #0000 .28em, #fff1cf .3em) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 .28em, #fff1cf .3em) right / 51% 100% no-repeat; }
+.ticket svg { width: 1.7em; height: 1.45em; flex: none; border-right: .07em dashed #d9a98a; padding-right: .3em; box-sizing: content-box; }
+
+.sign { position: fixed; bottom: max(2.2vh, env(safe-area-inset-bottom)); width: clamp(76px, 9vmin, 112px); background: none; border: 0; padding: 0; cursor: pointer; }
+.sign svg { display: block; width: 100%; }
+#next { right: max(3vw, env(safe-area-inset-right)); }
+#back { left: max(3vw, env(safe-area-inset-left)); width: clamp(60px, 7vmin, 88px); }
+.sign:active { transform: translateY(3px); }
+.sign:focus { outline: none; }
+.sign svg { overflow: visible; }
+.ring { opacity: 0; }                              /* white outside, ink inside, so one of them shows on any sky */
+.sign:focus-visible .ring { opacity: 1; }
+.sign[hidden] { display: none; }
+@media (orientation: landscape) { .ticket { white-space: nowrap; } .wide-off { display: none; } }
+@media (orientation: portrait) {
+  .tall-off { display: none; }
+  .ticket { font-size: calc(1.28em * min(var(--loud, 1), 1.02)); }
+  .sign { width: clamp(66px, 9vmin, 112px); }
+  #words { left: 6.4vw; right: 5vw; width: auto; top: max(4.2vh, env(safe-area-inset-top)); font-size: clamp(20px, min(5.9vw, 3vh), 42px); }
+  #words h1 { white-space: normal; font-size: 3.5em; }
+}
+</style>
+</head>
+<body>
+<svg id="scene" aria-hidden="true"></svg>
+<main id="words" aria-live="polite"></main>
+<button class="sign" id="back" aria-label="Back a page"></button>
+<button class="sign" id="next" aria-label="Next page"></button>
+
+<script>
+/* ================= The story =================
+   say: lines for the grown-up.   pim: the child's line, printed on the ticket.
+   loud: how big the ticket is. It shrinks as the bus empties, so voices drop with it.   */
+const pages = [
+  { title: "One More Stop", say: ["The grown-up reads these words."], pim: "I read the tickets!", loud: 1.1, blind: "" },
+  { say: ["Here is the last bus of the day.", "Nell drives it.", "How many sleepy passengers can you count?"], pim: "One, two, three, four, five!", loud: .95, blind: "TOWN" },
+  { say: ["The bus stops at the pond.", "Goose gets off. Splash!", "Goodnight, Goose."], pim: "One more stop, please!", loud: 1.16, blind: "POND" },
+  { say: ["The bus stops at the hill.", "Hare gets off, and so does Hare’s tuba. Parp!", "Goodnight, Hare."], pim: "One more stop, please!", loud: 1.08, blind: "HILL" },
+  { say: ["The bus stops at the tall, tall house.", "Fox looks up at all those stairs.", "Goodnight, Fox."], pim: "One more stop, please.", loud: 1, blind: "STAIRS" },
+  { say: ["The bus stops at the garden.", "Snail gets off, and so does Snail’s house.", "It takes a while. Goodnight, Snail."], pim: "One more stop, please.", loud: .92, blind: "GARDEN" },
+  { say: ["Now it is only Nell and Pim,", "and the wheels going round,", "and the trees going by."], pim: "One more stop, please.", loud: .82, blind: "" },
+  { say: ["“This is the last stop,” says Nell.", "“Everybody off.”"], pim: "I know. It’s our stop!", loud: 1, blind: "HOME" },
+  { say: ["Teeth. Pajamas. Blanket up to the chin.", "Nell reads Pim a book about a bus."], pim: "One more page, please.", loud: .86, blind: "HOME" },
+  { say: ["So Nell turns one more page.", "Then she turns off the light.", "Goodnight, Pim."], pim: "Goodnight.", loud: .78, blind: "HOME" },
+];
+const GAP = 1400, HOME = 7 * GAP;                                   // distance between stops, in drawing units
+const stops = pages.map((_, i) => i < 8 ? i * GAP : HOME + 800);    // the last two pages share the bedroom
+const LAST = pages.length - 1;
+
+/* ================= Color of the evening, one row per page ================= */
+const evening = {
+  sky:   ["#f8c98f", "#f7b987", "#f0a08d", "#cf92a6", "#69639c", "#434e8a", "#27336a", "#222c5f", "#222c5f", "#111839"],
+  glow:  ["#fbe0a6", "#fbd095", "#f9bd8e", "#eba79c", "#9a7eab", "#5f64a0", "#35437d", "#2c3870", "#2c3870", "#161e46"],
+  hill:  ["#e08d6d", "#d77f6d", "#b9697a", "#8f5c85", "#4d4a80", "#343f76", "#1f2a5a", "#1b254f", "#1b254f", "#0d1330"],
+  land:  ["#8da05a", "#849a5a", "#6c8c62", "#56785f", "#3c5c62", "#2c4c5a", "#1b344c", "#1b3148", "#1b3148", "#0d1a33"],
+  road:  ["#7c6470", "#75606f", "#6a586f", "#5a4f6d", "#433f63", "#353759", "#20274a", "#1f2546", "#1f2546", "#0e1430"],
+  verge: ["#66803f", "#5f7a43", "#4d6d4c", "#3f5f50", "#2c4853", "#213c4d", "#14293f", "#13263b", "#13263b", "#091228"],
+};
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { a = rgb(a); b = rgb(b); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`; };
+const at = (row, c) => { const i = Math.min(LAST - 1, Math.floor(c)); return mix(row[i], row[i + 1], c - i); };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+/* ================= Drawing kit ================= */
+let seed = 7; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed / 2147483647); };
+const p = (d, f, x = "") => `<path d="${d}" fill="${f}" ${x}/>`;
+const line = (d, c, w = 4, x = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const o = (x, y, rx, ry, f, e = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
+const box = (x, y, w, h, f, r = 0, e = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const g = (x, y, s, inner, e = "") => `<g transform="translate(${x} ${y}) scale(${s})" ${e}>${inner}</g>`;
+const INK = "#1d2047", LAMP = "#ffd667";
+function tufts(x1, x2, y1, y2, n, c, h = 14, w = 4) {     // crayon grass
+  let d = ""; for (let i = 0; i < n; i++) { const x = rnd(x1, x2), y = rnd(y1, y2); for (const k of [-5, 0, 6]) d += `M${(x + k).toFixed()} ${y.toFixed()}l${(k * .6 + rnd(-2, 2)).toFixed(1)} ${(-h * rnd(.6, 1.1)).toFixed(1)}`; }
+  return line(d, c, w);
+}
+function scribble(x, y, w, h, gap, c, sw = 3) {            // slanted crayon shading
+  let d = ""; for (let i = 0; i <= w; i += gap) d += `M${(x + i + rnd(-2, 2)).toFixed(1)} ${(y + rnd(0, 6)).toFixed(1)}l${(-Math.min(12, h * .16)).toFixed(1)} ${(h - rnd(0, 10)).toFixed(1)}`;
+  return line(d, c, sw);
+}
+function tree(x, y, h, trunk, leaf, mark) {
+  const r = h * .3; let d = "";
+  for (let i = 0; i < 16; i++) { const a = rnd(0, 6.28), q = rnd(0, r * .74); d += `M${(Math.cos(a) * q).toFixed(1)} ${(-h * .66 + Math.sin(a) * q * 1.2).toFixed(1)}l${rnd(3, 7).toFixed(1)} ${(-rnd(9, 16)).toFixed(1)}`; }
+  return g(x, y, 1, p(`M-7 4L-4 ${-h * .55}H4L8 4Z`, trunk) + o(0, -h * .66, r, r * 1.22, leaf) + line(d, mark, 4));
+}
+const fir = (x, y, h, c, m) => { const w = h * .23; let d = ""; for (let i = 1; i < 7; i++) { const yy = -h * (1 - i * .13), ww = w * i * .12; d += `M${-ww} ${yy}l${ww} -7l${ww} 7`; } return g(x, y, 1, box(-6, -20, 12, 24, "#141b3a") + p(`M0 ${-h}L${w} -16H${-w}Z`, c) + line(d, m, 3.5)); };
+const win = (x, y, w, h, lit, frame = "#fff1cf") => box(x, y, w, h, lit ? LAMP : "#3b3d6b", 3) + line(`M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}`, frame, 3) + box(x, y, w, h, "none", 3, `stroke="${frame}" stroke-width="4"`);
+
+/* ================= The passengers. Heads sit on (0,0); whole bodies stand on (0,0). ================= */
+const eye = (x, y, r = 3.4) => o(x, y, r, r * 1.15, INK);
+const heads = {
+  goose: () => p("M-13 6C-12 -14 -14 -28 -11 -40C-8 -58 16 -58 17 -41C18 -33 12 -29 9 -26C6 -14 9 -4 11 6Z", "#fffaf0") + p("M15 -46L36 -37Q24 -30 14 -34Z", "#ee8b2c") + eye(7, -43),
+  hare: () => p("M-12 -40C-24 -62 -22 -84 -14 -84C-6 -84 -3 -62 -3 -42Z", "#a9714c") + p("M3 -42C4 -64 12 -82 19 -79C26 -76 18 -54 11 -38Z", "#a9714c") + p("M-12 -48C-18 -62 -17 -76 -14 -76C-10 -76 -8 -62 -8 -48Z", "#eab59b") + o(0, -24, 20, 23, "#a9714c") + o(3, -14, 12, 9, "#f3dcc3") + eye(-6, -28) + eye(10, -28) + p("M0 -20h7l-3.5 5Z", INK) + line("M3.5 -15v4", INK, 2),
+  fox: () => p("M-24 -50L-22 -24L-4 -38Z M24 -50L22 -24L4 -38Z", "#e2722b") + p("M-18 -43l1 12l7 -6ZM18 -43l-1 12l-7 -6Z", INK) + p("M-25 -28C-18 -44 18 -44 25 -28C20 -10 8 2 0 3C-8 2 -20 -10 -25 -28Z", "#e2722b") + p("M-25 -28C-14 -26 -5 -18 0 3C-10 1 -20 -10 -25 -28ZM25 -28C14 -26 5 -18 0 3C10 1 20 -10 25 -28Z", "#fff3e0") + eye(-9, -25) + eye(9, -25) + o(0, -1, 4.5, 3.6, INK),
+  snail: () => line("M4 4C10 -6 11 -18 8 -34M13 4C18 -8 20 -18 22 -32", "#c9b26a", 7) + o(8, -37, 6, 6, "#fffaf0") + o(22, -35, 6, 6, "#fffaf0") + eye(9, -37, 2.6) + eye(23, -35, 2.6),
+  badger: () => o(-17, -40, 7, 7, INK) + o(17, -40, 7, 7, INK) + o(-17, -40, 3, 3, "#e9a59a") + o(17, -40, 3, 3, "#e9a59a") + p("M-24 -22C-25 -48 25 -48 24 -22C22 -4 10 4 0 4C-10 4 -22 -4 -24 -22Z", "#fffaf0") + p("M-19 -36C-10 -42 -6 -30 -6 -12C-8 -2 -14 -4 -19 -11C-24 -20 -23 -31 -19 -36ZM19 -36C10 -42 6 -30 6 -12C8 -2 14 -4 19 -11C24 -20 23 -31 19 -36Z", INK) + o(-11, -21, 3, 3.6, "#fffaf0") + o(11, -21, 3, 3.6, "#fffaf0") + o(-10.5, -20.5, 1.7, 2.1, INK) + o(10.5, -20.5, 1.7, 2.1, INK) + o(0, -4, 5.5, 4.2, INK),
+  sleepy: () => heads.badger().replace(/<ellipse cx="-?1[01](\.5)?"[^>]*>/g, "") + line("M-15 -20q4 4 8 0M7 -20q4 4 8 0", "#fffaf0", 2.6),
+};
+const cap = `${p("M-25 -36C-24 -58 24 -58 25 -36Z", "#2f63a8")}${p("M-4 -40H31Q34 -33 26 -33H-4Z", INK)}${o(6, -46, 5, 5, LAMP)}`;
+const spiral = "M0 0C6 -6 12 4 3 10C-10 16 -20 2 -12 -12C-2 -28 24 -20 25 2C25 24 2 32 -16 26";
+const shell = o(0, 0, 36, 34, "#d9577a") + line(spiral, "#fbd3c7", 5.5);
+const bodies = {
+  goose: () => line("M-6 -20V0h11M10 -20V0h11", "#ee8b2c", 6) + p("M-52 -52C-40 -40 -24 -78 6 -74C36 -70 38 -20 6 -16C-22 -13 -46 -26 -52 -52Z", "#fffaf0") + line("M-26 -42q14 14 32 4M-22 -54q12 10 26 4", "#d8cfc4", 4) + g(14, -66, 1.05, heads.goose()) + p("M-1 -74Q14 -64 28 -74L27 -62Q14 -54 1 -62Z", "#2f63a8") + p("M4 -63l-10 25l14 2l6 -22Z", "#2f63a8"),
+  hare: () => p("M-20 -4C-28 -46 -20 -82 0 -82C20 -82 28 -46 20 -4Z", "#3f7a5b") + o(-11, -3, 13, 6, "#8a5736") + o(12, -3, 13, 6, "#8a5736") + g(0, -76, 1, heads.hare())
+    + line("M50 -28C50 -6 20 -6 20 -28V-58", "#e0a62f", 13) + line("M50 -30V-82", "#e0a62f", 13) + p("M22 -112Q50 -96 80 -112Q70 -92 58 -74H43Q34 -92 22 -112Z", "#f2c14b") + o(51, -112, 29, 8, "#b87a1c") + line("M20 -58q-4 -8 -10 -10", "#e0a62f", 6) + line("M-14 -58q14 16 32 14", "#a9714c", 10),
+  fox: () => p("M-12 -12C-58 -6 -74 -42 -60 -72C-50 -50 -36 -36 -10 -36Z", "#e2722b") + p("M-60 -72C-72 -48 -68 -34 -58 -24C-54 -36 -50 -46 -48 -52Z", "#fff3e0") + p("M-22 -4C-24 -48 -16 -76 0 -76C16 -76 24 -48 22 -4Z", "#4b6fb3") + line("M0 -64V-10", "#38568f", 3) + o(-10, -3, 11, 6, INK) + o(11, -3, 11, 6, INK) + line("M16 -56q18 10 22 22", "#4b6fb3", 11) + box(24, -36, 34, 26, "#8a4b2c", 4) + line("M35 -37v-6h12v6", "#5f2f1a", 4) + g(0, -68, 1.08, heads.fox(), ""),
+  snail: () => p("M-52 0C-40 -14 10 -16 34 -20C44 -34 64 -30 62 -12C60 -2 50 0 40 0Z", "#c9b26a") + g(-4, -38, 1, shell) + g(40, -22, 1, heads.snail()) + line("M50 -10q5 4 9 0", INK, 2.6),
+  nell: () => p("M-30 -4C-34 -62 -24 -100 0 -100C24 -100 34 -62 30 -4Z", "#2f63a8") + line("M0 -88V-8", "#23497d", 3) + o(7, -66, 3, 3, LAMP) + o(7, -44, 3, 3, LAMP) + o(-14, -3, 14, 7, INK) + o(15, -3, 14, 7, INK) + line("M-24 -76q-14 18 -10 34M24 -76q14 14 12 34", "#2f63a8", 13) + g(0, -92, 1.18, heads.badger() + cap),
+  pim: () => p("M-20 -3C-24 -36 -16 -58 0 -58C16 -58 24 -36 20 -3Z", "#f0b93a") + o(-9, -3, 10, 5, INK) + o(10, -3, 10, 5, INK) + line("M-16 -42q-18 -8 -20 -22M16 -42q9 8 10 18", "#f0b93a", 9) + g(0, -51, .92, heads.badger()),
+};
+
+/* ================= The bus ================= */
+const seats = { goose: -177, hare: -115, fox: -53, snail: 9, pim: 71 };
+function bus() {
+  let s = box(-190, 40, 380, 16, "#1d2047", 6);
+  s += p("M-215 38V-118Q-215 -154 -178 -154H142Q188 -154 198 -108L208 -30Q214 -18 214 2V38Q214 50 202 50H-203Q-215 50 -215 38Z", "#d2382d");
+  s += p("M-215 -118Q-215 -154 -178 -154H142Q182.7 -154 195.2 -118Z", "#fff1cf");
+  s += p("M-215 6H214V16H-215Z", "#fff1cf") + scribble(-200, 20, 400, 24, 13, "#b32b26", 3);
+  for (const x of Object.values(seats)) s += box(x - 28, -108, 56, 78, LAMP, 9);
+  s += p("M108 -108H166Q180 -108 183 -92L193 -30H108Z", LAMP, 'stroke-linejoin="round"');
+  s += `<g id="inside" clip-path="url(#glass)">`;
+  for (const [n, x] of Object.entries(seats)) s += `<g id="in-${n}">` + (n === "pim" ? g(x, -34, .94, heads.badger()) + p(`M${x - 20} -30Q${x} -44 ${x + 20} -30Z`, "#f0b93a") : n === "snail" ? g(x - 9, -40, .66, shell) + g(x + 1, -30, 1, heads.snail()) : g(x, n === "goose" ? -28 : -31, n === "hare" ? .86 : n === "goose" ? 1.1 : 1, heads[n]())) + `</g>`;
+  s += `<g id="in-nell">${p("M118 -26Q146 -56 174 -26Z", "#2f63a8")}${g(145, -42, 1.02, heads.badger() + cap)}</g></g>`;
+  s += line("M176 -30l8 -26", INK, 5);
+  s += box(-206, -147, 140, 26, INK, 5) + `<text id="blind" x="-136" y="-127" text-anchor="middle" font-size="22" fill="${LAMP}" letter-spacing="1.5"></text>`;
+  s += box(200, 8, 16, 26, "#fff1cf", 6) + box(206, 38, 16, 10, INK, 4) + box(-222, 38, 16, 10, INK, 4) + box(-217, 16, 8, 16, "#f0b93a", 3);
+  for (const x of [-124, 124]) s += p(`M${x - 50} 50A50 50 0 0 1 ${x + 50} 50Z`, "#8f1f22") + `<g class="wheel" data-x="${x}">${o(0, 0, 36, 36, INK, 'stroke="#454b7c" stroke-width="3"')}${o(0, 0, 19, 19, "#fff1cf")}${line("M-13 0H13M0 -13V13", "#d2382d", 5)}${o(0, 0, 5, 5, INK)}</g>`;
+  return s;
+}
+
+/* ================= The places. Each is drawn in the light it is seen in. ================= */
+function lampPost(x, on) { return g(x, 0, 1, line("M0 6V-150Q0 -168 18 -168", INK, 7) + p("M6 -168H34L28 -146H12Z", on ? LAMP : "#fff1cf") + (on ? o(20, -140, 62, 62, LAMP, 'opacity=".16"') : "")); }
+function house(x, w, h, wall, roof, door, lit, mark) {
+  return p(`M${x} 4V${-h}H${x + w}V4Z`, wall) + scribble(x + 12, -h + 12, w - 14, h - 14, 17, mark, 3) + p(`M${x - 12} ${-h}L${x + w / 2} ${-h - w * .55}L${x + w + 12} ${-h}Z`, roof)
+    + p(`M${x + w / 2 - 17} 4V-46Q${x + w / 2} -66 ${x + w / 2 + 17} -46V4Z`, door) + win(x + w / 2 - 17, -h + 16, 34, 34, lit);
+}
+const places = [
+  // 0 the depot
+  () => p("M-420 4V-190H420V4Z", "#b9564e") + scribble(-400, -180, 810, 176, 26, "#a4453f", 4) + p("M-446 -186L-420 -238H420L446 -186Z", "#7d3345") + [-330, 190].map(x => p(`M${x} 4V-108Q${x + 70} -168 ${x + 140} -108V4Z`, "#4a2a45") + line(`M${x + 70} 0V-136`, "#6c3f58", 4)).join("") + box(-86, -228, 172, 34, "#fff1cf", 4) + `<text x="0" y="-202" text-anchor="middle" font-size="28" letter-spacing="4" fill="#7d3345">DEPOT</text>` + tree(560, 0, 190, "#6b3a3f", "#7c9850", "#5c7a3f") + tree(-560, 0, 230, "#6b3a3f", "#7c9850", "#5c7a3f"),
+  // 1 the town
+  () => house(-560, 130, 150, "#e9c27a", "#8d3d4c", "#2f63a8", true, "#dcae60") + house(-416, 110, 200, "#d9826a", "#5b3350", "#fff1cf", false, "#c96f59") + house(-292, 126, 140, "#f0dcb4", "#8d3d4c", "#3f7a5b", true, "#e2c793")
+    + house(-60, 120, 210, "#8fae9c", "#5b3350", "#d2382d", true, "#7b9c89") + house(230, 120, 170, "#f0dcb4", "#b14a43", "#2f63a8", true, "#e2c793")
+    + p("M372 4V-250H446V4Z", "#d9826a") + scribble(384, -240, 60, 236, 15, "#c96f59") + p("M362 -250L409 -330L456 -250Z", "#5b3350") + o(409, -206, 27, 27, "#fff1cf", `stroke="${INK}" stroke-width="4"`) + line("M409 -206V-223M409 -206L397 -199", INK, 4) + p("M392 4V-46Q409 -64 426 -46V4Z", "#5b3350") + house(470, 140, 130, "#e9c27a", "#8d3d4c", "#3f7a5b", false, "#dcae60"),
+  // 2 the pond
+  () => tree(-430, -6, 210, "#5a3547", "#5f8557", "#496f49") + tree(-330, 0, 150, "#5a3547", "#6d9360", "#527a4d")
+    + p("M170 -4C200 -46 330 -58 450 -54C580 -50 670 -30 660 -4C640 14 230 16 190 -4Z", "#f6c4a4") + line("M220 -14h50M450 -8h90M520 -30h60M330 -38h40", "#fbe3c4", 5)
+    + g(352, -30, 1, p("M-74 4Q0 -22 74 4Q0 16 -74 4Z", "#5f8557") + p("M-46 0V-52H46V0Z", "#c96a55") + scribble(-38, -48, 82, 44, 13, "#b45646") + p("M-60 -50L0 -104L60 -50Z", "#5b3350") + p("M-16 0V-22Q0 -42 16 -22V0Z", INK) + o(0, -64, 9, 9, LAMP))
+    + [215, 232, 246, 590, 606, 624].map((x, i) => line(`M${x} 6Q${x + 3} -40 ${x + 8} ${-78 - i % 3 * 12}`, "#42684a", 5) + line(`M${x + 8} ${-78 - i % 3 * 12}v-20`, "#6e3b3a", 10)).join("") + tree(740, 0, 200, "#5a3547", "#5f8557", "#496f49"),
+  // 3 the hill
+  () => tree(-440, 0, 170, "#4b2f4b", "#4d7458", "#3a5f4b") + g(-64, 0, 1, p("M130 6C200 -150 330 -236 440 -232C570 -226 680 -110 730 6Z", "#4d7a56") + tufts(230, 640, -110, -20, 16, "#3a6248", 16, 5) + tufts(340, 540, -200, -120, 9, "#3a6248", 16, 5)
+    + p("M500 -196V-268H532V-184Z", "#8d3d4c") + line("M516 -284q-12 -16 2 -30q14 -14 2 -32", "#f3cdbd", 8)
+    + o(420, -58, 60, 66, "#8a5736") + o(420, -56, 49, 55, "#d2382d") + line("M420 -108V-4", "#b32b26", 4) + o(436, -54, 6, 6, LAMP) + o(545, -96, 28, 28, "#8a5736") + o(545, -96, 21, 21, LAMP) + line("M545 -116v40M525 -96h40", "#8a5736", 5) + p("M340 8H500V22H340Z", "#8a5736")),
+  // 4 the tall, tall house
+  () => { let s = p("M300 4V-440H410V4Z", "#c06a63") + scribble(314, -430, 94, 426, 16, "#ab5853") + p("M284 -438L355 -512L426 -438Z", "#33284f") + box(384, -500, 16, 44, "#33284f");
+    for (let i = 0; i < 5; i++) s += win(334, -424 + i * 84, 42, 44, i === 0);
+    let d = "M300 0", x = 300, y = 0; for (let f = 0; f < 5; f++) { const dir = f % 2 ? 1 : -1; for (let i = 0; i < 6; i++) { y -= 12.4; d += `V${y.toFixed(1)}`; x += 13 * dir; d += `H${x}`; } }
+    return tree(-400, 0, 200, "#2c2748", "#3b5a66", "#2c4957") + lampPost(-310, true) + g(-76, 0, 1, s + g(490, 0, 1, line("M-78 4V-372M0 4V-372", "#33284f", 5) + g(-300, 0, 1, line(d, "#f3cf9c", 7))) + line("M410 -380h80M410 -372h80", "#f3cf9c", 6) + house(540, 110, 90, "#7e5c86", "#33284f", "#f3cf9c", true, "#6d4d76")); },
+  // 5 the garden
+  () => { let s = tree(-460, 0, 190, "#1d2145", "#2c5360", "#204450"); for (let x = 180; x < 680; x += 34) if (x < 300 || x > 380) s += p(`M${x} 4V-62L${x + 11} -76L${x + 22} -62V4Z`, "#d9cfd3"); s += box(176, -52, 126, 9, "#d9cfd3") + box(382, -52, 310, 9, "#d9cfd3");
+    for (const [x, h] of [[430, 178], [500, 214], [570, 160], [236, 150]]) s = s.replace(/^/, line(`M${x} 0Q${x - 6} ${-h / 2} ${x} ${-h}`, "#4d8a63", 7) + line(`M${x - 2} ${-h * .4}q18 -4 28 -20M${x - 3} ${-h * .55}q-16 -4 -24 -18`, "#4d8a63", 8) + g(x, -h, 1, Array.from({ length: 11 }, (_, i) => `<ellipse cx="0" cy="-24" rx="8" ry="16" fill="#eeb440" transform="rotate(${i * 32.7})"/>`).join("") + o(0, 0, 17, 17, "#6a3b34")));
+    for (const x of [312, 352, 410, 470, 530, 590]) s += g(x, 16, 1, o(-10, -10, 16, 13, "#5b9a63") + o(10, -10, 16, 13, "#5b9a63") + o(0, -16, 15, 14, "#7ab872") + line("M0 -8V-24M-10 -8l4 -8M10 -8l-4 -8", "#3f7a55", 3)); return s; },
+  // 6 the wood
+  () => { let s = ""; for (let i = 0; i < 17; i++) { const x = -740 + i * 92 + rnd(-20, 20); s += fir(x, rnd(-14, 2), rnd(170, 330), i % 2 ? "#1c3c55" : "#16314a", i % 2 ? "#2a5069" : "#23465f"); }
+    return s + [[-300, -150], [392, -120], [560, -170]].map(([x, y]) => o(x - 9, y, 8, 9, LAMP) + o(x + 9, y, 8, 9, LAMP) + o(x - 8, y, 3.5, 4.5, INK) + o(x + 10, y, 3.5, 4.5, INK)).join(""); },
+  // 7 and 8, home: the front door, then the bedroom with its wall taken away
+  () => tree(-380, 0, 220, "#141a3a", "#1f3f55", "#183349") + lampPost(-250, true)
+    + p("M225 4V-300H1130V4Z", "#8b4a62") + scribble(238, -290, 230, 290, 17, "#7a3e56") + p("M196 -296L300 -384H1060L1160 -296Z", "#2b2350") + scribble(330, -376, 720, 70, 24, "#382e63", 4) + box(980, -440, 40, 70, "#8b4a62")
+    + p("M262 4V-134Q300 -176 338 -134V4Z", "#fff1cf") + p("M270 4V-130Q300 -164 330 -130V4Z", "#efb035") + o(300, -122, 13, 13, LAMP) + o(320, -58, 5, 5, INK) + box(248, 0, 104, 12, "#d9cfd3") + win(384, -196, 66, 74, true) + win(384, -278, 66, 50, false) + win(270, -270, 58, 58, false),
+];
+function bedroom() {   // origin is the center of the room
+  let s = box(-290, -272, 580, 276, "#f2c98c") + scribble(-276, -264, 566, 196, 32, "#ebbc79", 7) + box(-290, -34, 580, 44, "#a5633f") + line("M-290 -34H290", "#7f4630", 5) + line("M-250 -12H-120M-60 0H90M150 -16H260", "#8d5135", 4);
+  s += box(120, -232, 112, 118, "#222c5f", 4) + o(196, -196, 20, 20, "#fff1cf") + [[140, -210], [152, -160], [208, -142], [172, -134]].map(([x, y]) => o(x, y, 2.6, 2.6, "#fff1cf")).join("") + box(120, -232, 112, 118, "none", 4, 'stroke="#fff1cf" stroke-width="9"') + line("M176 -230V-116M122 -173H230", "#fff1cf", 6);
+  s += `<g id="lampon">${o(-150, -160, 138, 108, "#fff0b8", 'opacity=".6"')}${o(-150, -160, 88, 70, "#fff6d6", 'opacity=".7"')}</g>`;
+  s += line("M-150 -36V-150", "#7f4630", 8) + o(-150, -32, 30, 7, "#7f4630");
+  // bed
+  s += box(236, -124, 18, 134, "#5b3350", 6) + box(-66, -72, 16, 82, "#5b3350", 6) + box(-56, -46, 300, 34, "#fff1cf", 6) + p("M150 -46Q152 -84 196 -82Q238 -82 236 -46Z", "#fffaf0") + g(192, -54, 1.02, `<g id="pim-up">${heads.badger()}</g><g id="pim-asleep">${heads.sleepy()}</g>`);
+  s += p("M-58 -12V-52Q-30 -74 30 -70Q110 -76 166 -56Q178 -44 176 -12Z", "#3f7a9c") + line("M-44 -30H170M-20 -14V-62M40 -14V-68M100 -14V-68", "#7fb3c9", 5) + line("M150 -58q12 -8 22 -4", INK, 12);
+  // Nell in her chair with the book
+  s += p("M-262 4V-120Q-262 -146 -232 -146Q-206 -146 -206 -120V-50H-140V4Z", "#3f7a5b") + p("M-228 -14C-234 -72 -220 -100 -198 -100C-172 -100 -160 -62 -160 -36H-132V6H-156V-12Z", "#2f63a8") + o(-134, 6, 18, 8, INK) + g(-194, -92, 1.1, `<g id="nell-up">${heads.badger()}</g>`) + line("M-184 -70q22 22 42 16", "#2f63a8", 13);
+  s += p("M-146 -84L-112 -74L-78 -86V-44L-112 -32L-146 -42Z", "#d2382d") + p("M-141 -86L-112 -78L-83 -88V-50L-112 -39L-141 -48Z", "#fffaf0") + line("M-112 -78V-39", "#d8cfc4", 3) + box(-105, -68, 16, 9, "#d2382d", 2) + line("M-134 -74l14 4M-134 -65l14 4M-134 -56l14 4", "#b9b0b5", 2.5);
+  return s;
+}
+
+/* ================= Put the picture together ================= */
+const scene = document.getElementById("scene"), words = document.getElementById("words"), next = document.getElementById("next"), back = document.getElementById("back");
+let stars = ""; for (let i = 0; i < 90; i++) { const x = rnd(0, 100), y = rnd(0, 58); stars += `<circle class="${x < 56 && y < 44 ? "wide-off" : ""} ${y < 36 ? "tall-off" : ""}" cx="${x.toFixed(1)}%" cy="${y.toFixed(1)}%" r="${rnd(1.2, 3).toFixed(1)}"/>`; }   // none behind the words
+let ridge = "M-900 60V-120", x0 = -900; while (x0 < 5200) { const w = rnd(260, 480), h = rnd(90, 210); ridge += `Q${x0 + w / 2} ${-h - 90} ${x0 + w} ${-rnd(60, 120)}`; x0 += w; } ridge += "V60Z";
+const far = 11600;
+let edge = "M-900 0V-24"; for (let x = -900; x < far; x += 210) edge += `q105 ${rnd(-22, 10).toFixed()} 210 0`; edge += "V0Z";
+let between = ""; for (let i = 0; i < 7; i++) { const x = i * GAP + 760, c = i < 2 ? ["#6b3a3f", "#7f9a55", "#5f7d45"] : i < 4 ? ["#4b2f4b", "#4d7458", "#3a5f4b"] : ["#1d2145", "#26485a", "#1c3a4b"]; if (i !== 5) between += tree(x + 60, 0, rnd(150, 240), ...c) + tree(x + 170, 0, rnd(110, 170), ...c); }
+const who = [["goose", 2, 272], ["hare", 3, 268], ["fox", 4, 270], ["snail", 5, 244], ["nell", 7, 264], ["pim", 7, 326]];
+scene.innerHTML = `<defs><clipPath id="glass">${Object.values(seats).map(x => box(x - 28, -108, 56, 78, "#000", 9)).join("")}${p("M108 -108H166Q180 -108 183 -92L193 -30H108Z", "#000")}</clipPath>
+  <clipPath id="land1"><rect x="-900" y="-60" width="${far + 900}" height="60"/></clipPath></defs>
+  <rect id="sky" width="100%" height="100%"/><g id="stars" fill="#fff1cf">${stars}</g>
+  <circle id="sun" r="92" fill="#fff0bd"/><g id="moon"><circle r="62" fill="#fff1cf"/><path d="M-22 -18a9 9 0 1 0 .1 0M14 16a13 13 0 1 0 .1 0M20 -28a6 6 0 1 0 .1 0" fill="#ecd8b0"/></g>
+  <g id="far"><path id="glow" d="${ridge.replace(/-120/, "-150")}" transform="translate(-140 -46) scale(1.06 1.12)"/><path id="hill" d="${ridge}"/></g>
+  <g id="world"><path id="land" d="${edge}"/>${between}${places.map((f, i) => g(stops[i], 0, 1, f())).join("")}${g(stops[8], 0, 1, bedroom())}
+    ${g(stops[8], 0, 1, `<g id="wall">${box(-296, -278, 592, 282, "#8b4a62") + scribble(-280, -268, 570, 266, 17, "#7a3e56") + win(-190, -200, 84, 84, true) + win(110, -200, 84, 84, true)}</g>`)}
+    ${g(stops[8], 0, 1, `<path id="shade" d="M-184 -142L-170 -194H-130L-116 -142Z"/><g id="dark"><path d="M-576 16V-296H-606L-500 -386H180V-440H220V-386H260L360 -296H330V16Z M120 -232V-114H232V-232Z" fill="#33427f" fill-rule="evenodd" style="mix-blend-mode:multiply"/><path d="M120 -114H232L120 6H-60Z" fill="#b9c8ff" opacity=".13"/></g>`)}
+    <rect id="road" x="-900" y="4" width="${far + 900}" height="110"/>${line(`M-900 58H${far}`, "#fff1cf", 5, 'stroke-dasharray="44 40" opacity=".3"')}
+    <path id="beam" d="M208 14L860 -16V108H560L212 34Z" fill="${LAMP}"/>
+    <g id="bus">${bus()}</g>
+    <rect id="verge" x="-900" y="108" width="${far + 900}" height="900"/><g id="tufts">${tufts(-700, far - 300, 132, 330, 210, "currentColor", 18, 5)}</g>
+    ${who.map(([n]) => `<g id="out-${n}">${bodies[n]()}</g>`).join("")}</g>`;
+const el = Object.fromEntries([...scene.querySelectorAll("[id]")].map(e => [e.id, e]));
+const wheels = [...scene.querySelectorAll(".wheel")];
+const signSVG = d => `<svg viewBox="0 0 120 150">${line("M60 100V146", "#fff1cf", 11)}<g class="ring" fill="none"><circle cx="60" cy="58" r="68" stroke="#fff" stroke-width="9"/><circle cx="60" cy="58" r="60" stroke="${INK}" stroke-width="9"/></g><circle class="rim" cx="60" cy="58" r="52" fill="${LAMP}" stroke="#fff1cf" stroke-width="6"/>${line(d, INK, 12)}</svg>`;
+const ARROW = "M34 58H84M64 36L86 58L64 80", AGAIN = "M82 40A30 30 0 1 0 89 66M86 22V42H65";
+back.innerHTML = signSVG("M86 58H36M56 36L34 58L56 80");
+
+/* ================= Everything on screen follows one number: how far down the road we are ================= */
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let cam = 0, goal = 0, run = null, page = -1, snailAt = 0, view = {};
+function measure() {
+  const W = innerWidth, H = innerHeight, tall = H > W;
+  view = { W, H, tall, s: tall ? Math.min(W / 590, H / 1060) : Math.min(W / 1194, H / 760), foot: tall ? 292 : 176 };
+}
+function render() {
+  const { W, H, tall, s, foot } = view, i = Math.min(LAST - 1, Math.floor(cam)), x = stops[i] + (stops[i + 1] - stops[i]) * (cam - i);
+  const lead = (tall ? 72 : 30) * (1 - clamp(cam - 7)) + (tall ? 0 : 40) * clamp(cam - 7) * -1, busX = Math.min(x, HOME), base = H - foot * s;
+  for (const k of ["sky", "glow", "hill", "land", "road", "verge"]) el[k].setAttribute("fill", at(evening[k], cam));
+  el.tufts.setAttribute("color", at(evening.land, cam));
+  el.world.setAttribute("transform", `translate(${(W / 2 - (x + lead) * s).toFixed(2)} ${base.toFixed(2)}) scale(${s})`);
+  el.far.setAttribute("transform", `translate(${(W / 2 - x * .32 * s).toFixed(2)} ${(base - 14 * s).toFixed(2)}) scale(${s})`);
+  const R = tall ? .8 : .74;
+  el.sun.setAttribute("transform", `translate(${W * R} ${base - ((tall ? 236 : 300) - cam * 92) * s}) scale(${s})`); el.sun.setAttribute("opacity", clamp(4 - cam));
+  el.moon.setAttribute("transform", `translate(${W * (tall ? .64 : .9)} ${base - (120 + clamp((cam - 3) / 3) * (tall ? 370 : 420)) * s}) scale(${s * .9})`); el.moon.setAttribute("opacity", clamp(cam - 3.4));
+  el.stars.setAttribute("opacity", clamp((cam - 3.6) / 2) * .9);
+  const bob = still.matches ? 0 : Math.sin(busX / 31) * 1.8;
+  el.bus.setAttribute("transform", `translate(${busX.toFixed(1)} ${bob.toFixed(2)})`);
+  for (const w of wheels) w.setAttribute("transform", `translate(${w.dataset.x} ${41 - bob}) rotate(${(busX / 37 * 57.3 % 360).toFixed(1)})`);
+  el.beam.setAttribute("transform", `translate(${busX} 0)`); el.beam.setAttribute("opacity", clamp((cam - 3.5) / 2) * .34 * clamp(8 - cam));
+  for (const [n, stop, dx] of who) {                                   // step down as the bus pulls in, climb back in when it reverses
+    const q = clamp((cam - stop + .075) / .075), creep = n === "snail" ? snailAt * (tall ? 44 : 78) : 0;
+    el["in-" + n].setAttribute("opacity", clamp(1 - q * 2.5));
+    const out = el["out-" + n]; out.setAttribute("opacity", n === "nell" || n === "pim" ? clamp(q * 3) * clamp((8 - cam) * 2.5) : clamp(q * 3));
+    out.setAttribute("transform", `translate(${(stops[stop] + 176 + (dx - 176) * q + creep).toFixed(1)} ${(60 + 66 * q - Math.sin(q * Math.PI) * (n === "snail" ? 8 : 46)).toFixed(1)}) scale(${n === "pim" || n === "nell" ? 1.08 : 1.16})`);
+  }
+  el.wall.setAttribute("opacity", 1 - clamp((cam - 7.3) / .45));         // the front wall fades to let us in
+  const off = clamp((cam - 8.35) / .3);
+  el.dark.setAttribute("opacity", off); el.lampon.setAttribute("opacity", 1 - off); el.shade.setAttribute("opacity", clamp((cam - 7.3) / .45)); el.shade.setAttribute("fill", off > .5 ? "#7d5570" : "#ffe79a");
+  el["pim-up"].setAttribute("opacity", 1 - off); el["pim-asleep"].setAttribute("opacity", off);
+  const near = Math.round(cam); el.blind.textContent = pages[Math.min(LAST, Math.ceil(cam - .1))].blind || "ONE MORE";
+  words.classList.toggle("moving", Math.abs(cam - near) > .05);
+  if (near !== page && (Math.abs(cam - goal) < .05)) write(near);
+}
+function write(n) {
+  page = n; const q = pages[n];
+  words.style.setProperty("--say", n < 4 ? "#1d2047" : "#fff1cf"); words.style.setProperty("--loud", q.loud);
+  words.innerHTML = (q.title ? `<h1>${q.title}</h1>` : "") + q.say.map(t => `<p>${t}</p>`).join("")
+    + `<div class="ticket"><svg viewBox="-28 -50 56 56" aria-hidden="true">${n === LAST ? heads.sleepy() : heads.badger()}</svg><span>${q.pim}</span></div>`;
+  back.hidden = n === 0; next.innerHTML = signSVG(n === LAST ? AGAIN : ARROW); next.setAttribute("aria-label", n === LAST ? "Read it again" : "Next page");
+  document.title = `One More Page: page ${n + 1} of ${pages.length}`;
+  try { history.replaceState(null, "", "#" + n); } catch {}
+  if (n === 5 && snailAt === 0) creepSnail();
+}
+function creepSnail() {                                                // Snail is still getting off
+  if (still.matches) { snailAt = 1; return; }
+  const t0 = performance.now(), tick = t => { snailAt = clamp((t - t0) / 16000); if (!run) render(); if (snailAt < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+}
+function go(n, ms) {
+  if (n > LAST) return again();
+  goal = clamp(n, 0, LAST);
+  if (still.matches) { cam = goal; run = null; page = -1; return render(); }
+  const from = cam, dist = Math.abs(goal - from); if (dist < .0005) { cam = goal; return render(); }
+  const T = ms ?? (goal === LAST && from >= 8 ? 1300 : 1900 * Math.min(1.7, .45 + .55 * dist)), t0 = performance.now(), me = run = {};
+  const fast = ms !== undefined;                                        // a released swipe is already moving, so only slow down
+  requestAnimationFrame(function f(t) {
+    if (run !== me) return;                                             // a newer turn has taken over from here
+    const u = clamp((t - t0) / T), e = fast ? 1 - (1 - u) ** 3 : u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2;
+    cam = from + (goal - from) * e; if (u === 1) { cam = goal; run = null; } render(); if (u < 1) requestAnimationFrame(f);
+  });
+}
+function again() { const a = document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: still.matches ? 1 : 500, fill: "forwards" }); a.onfinish = () => { a.cancel(); run = null; cam = goal = 0; snailAt = 0; page = -1; render(); document.body.animate([{ opacity: 0 }, { opacity: 1 }], still.matches ? 1 : 500); }; }
+
+/* ================= Tap, swipe, keys ================= */
+next.addEventListener("click", () => go(goal + 1)); back.addEventListener("click", () => go(goal - 1));
+let hold = null;
+scene.addEventListener("pointerdown", e => { if (hold || e.button) return; hold = { id: e.pointerId, x: e.clientX, cam, goal, t: performance.now(), moved: false }; scene.setPointerCapture(e.pointerId); });
+scene.addEventListener("pointermove", e => {
+  if (hold?.id !== e.pointerId) return; const dx = e.clientX - hold.x;
+  if (!hold.moved && Math.abs(dx) < 12) return;
+  if (!hold.moved) { hold.moved = true; hold.x = e.clientX; hold.cam = cam; hold.goal = Math.round(cam); run = null; return; }
+  if (still.matches) return;                                             // no travel: the swipe still turns the page on release
+  cam = clamp(hold.cam - dx / (view.W * .8), Math.max(0, hold.goal - 1), Math.min(LAST, hold.goal + 1)); goal = cam; page = -1; render();
+});
+const drop = e => {
+  if (hold?.id !== e.pointerId) return; const h = hold, dx = e.clientX - h.x; hold = null;
+  if (h.moved) return go(e.type === "pointerup" && Math.abs(dx) > Math.min(70, view.W * .1) ? h.goal - Math.sign(dx) : h.goal, 1100);
+  if (e.type === "pointerup") go(goal + (e.clientX < view.W * .22 ? -1 : 1));      // a tap: left edge goes back, anywhere else drives on
+};
+scene.addEventListener("pointerup", drop); scene.addEventListener("pointercancel", drop);
+addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && e.target.tagName !== "BUTTON")) { e.preventDefault(); if (goal < LAST) go(goal + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); go(goal - 1); }
+  else if (e.key === "Home") go(0);
+});
+addEventListener("resize", () => { measure(); render(); });
+addEventListener("hashchange", () => { const n = parseInt(location.hash.slice(1)); if (n >= 0 && n <= LAST && n !== page) go(n); });
+const saved = parseInt(location.hash.slice(1)); if (saved > 0 && saved <= LAST) { cam = goal = saved; if (saved > 5) snailAt = 1; }
+measure(); render();
+</script>
+</body>
+</html>

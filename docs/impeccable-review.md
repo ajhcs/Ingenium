@@ -8,7 +8,7 @@ The review freezes [Impeccable e3083ac3301e4d10517dd6cb58ab645bc2cb6e1b](https:/
 
 The small adaptation comes from [critique](https://github.com/pbakaus/impeccable/blob/e3083ac3301e4d10517dd6cb58ab645bc2cb6e1b/skill/reference/critique.md) and [polish](https://github.com/pbakaus/impeccable/blob/e3083ac3301e4d10517dd6cb58ab645bc2cb6e1b/skill/reference/polish.md): record observations before automated summaries where practical, reconcile evidence, prioritize task failures, and repair the narrowest cause. Prior exposure is disclosed; this does not require an independent agent or a new approval step.
 
-The review paragraph in the [shared contract](../skills/ingenium/references/methods/contract.md) is a modified adaptation under Apache-2.0. Its [complete license](../skills/ingenium/LICENSE-IMPECCABLE) and [attribution/change notice](../skills/ingenium/NOTICE-IMPECCABLE) travel with the portable skill, including the guidance ZIP. Relevant Paul Bakaus and historical Anthropic attribution is retained. No ehmo native-platform or Typecraft typography material is adapted.
+The review paragraph in the [shared contract](helpers/methods/contract.md) is a modified adaptation under Apache-2.0. Its [complete license](helpers/LICENSE-IMPECCABLE) and [attribution/change notice](helpers/NOTICE-IMPECCABLE) travel with the portable skill, including the guidance ZIP. Relevant Paul Bakaus and historical Anthropic attribution is retained. No ehmo native-platform or Typecraft typography material is adapted.
 
 ## Disposition
 

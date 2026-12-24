@@ -13,4 +13,4 @@ Pick the study that resolves the open question. Combine methods only when useful
 | Which colors support the same roles? | [Palette families](methods/palette-families.md) |
 | Which type treatment suits the text? | [Fontplate](methods/fontplate.md) |
 
-Use [connected sketches](interaction-sketches.md) to relate controls to behavior and model requirements, or [diagram meaning](diagram-meaning.md) to choose how to show a relationship, message, state or handoff.
+Use [connected sketches](interaction-sketches.md) to relate controls to behavior and model requirements, or [diagram meaning](../../skills/ingenium/references/diagram-meaning.md) to choose how to show a relationship, message, state or handoff.

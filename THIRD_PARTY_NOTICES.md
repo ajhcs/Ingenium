@@ -32,7 +32,7 @@ Google Fonts, Nerd Fonts and free-font indexes contain bounded source/tree metad
 
 ## Selected Impeccable review practices
 
-The modified review paragraph in skills/ingenium/references/methods/contract.md adapts selected critique/polish practices from [Impeccable e3083ac](https://github.com/pbakaus/impeccable/tree/e3083ac3301e4d10517dd6cb58ab645bc2cb6e1b) under Apache-2.0. Complete license and relevant Paul Bakaus/Anthropic attribution and modification notices are retained at skills/ingenium/LICENSE-IMPECCABLE and skills/ingenium/NOTICE-IMPECCABLE, including in the guidance ZIP. Other original Ingenium work remains MIT. No upstream runtime, hooks, native-platform or Typecraft typography material is included. See docs/impeccable-review.md for scope and source lineage.
+The modified review paragraph in docs/helpers/methods/contract.md adapts selected critique/polish practices from [Impeccable e3083ac](https://github.com/pbakaus/impeccable/tree/e3083ac3301e4d10517dd6cb58ab645bc2cb6e1b) under Apache-2.0. Complete license and relevant Paul Bakaus/Anthropic attribution and modification notices are retained at docs/helpers/LICENSE-IMPECCABLE and docs/helpers/NOTICE-IMPECCABLE. Other original Ingenium work remains MIT. No upstream runtime, hooks, native-platform or Typecraft typography material is included. See docs/impeccable-review.md for scope and source lineage.
 
 ## Fonts in the progressive process showcase
 
@@ -49,3 +49,7 @@ The selected Liberation Sans regular/bold files are unmodified retained fontLibe
 Seven selected live-text CSE handoffs additionally bundle unmodified Liberation Sans regular/bold and DejaVu Sans Bold/Sans Mono regular files under `src/resources/packs/cse-selected/fonts/`. The pack includes complete notices in `LICENSE-font-liberation.txt` and `LICENSE-font-dejavu.txt`, with byte hashes and source/version labels in its manifest. Five preserved originals name Arial without a bound binary; only their separate derivative selects Liberation Sans. No Arial file is redistributed. DejaVu files were retained from Debian fonts-dejavu-core 2.37-8; upstream font version is 2.37. These font terms remain separate from the artwork MIT license.
 
 The twenty document, chart, diagram-layout and illustration recipes under `examples/evolution/resource-recipes/` are original synthetic MIT work with editable source and declared sample data. Selected CSE palette references retain their separate source notice. These recipe and font additions do not change the terms of any earlier resource pack.
+
+## UI UX Pro Max interface guidance
+
+The failure table in skills/ingenium/references/interfaces.md adapts selected rows of the interface guidelines in [UI UX Pro Max 813772f](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/813772f), MIT, Copyright (c) 2024 Next Level Builder. The complete license is retained at skills/ingenium/LICENSE-UI-UX-PRO-MAX and in the guidance ZIP. See docs/ui-ux-pro-max-review.md.

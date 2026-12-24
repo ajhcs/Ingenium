@@ -103,7 +103,7 @@ test('guidance ZIP carries complete adaptation notices and exact source bytes an
   const verify=spawnSync('python3',['-c',`import zipfile,sys; from pathlib import Path
 with zipfile.ZipFile(sys.argv[1]) as z:
  assert z.testzip() is None
- for n in ["LICENSE","LICENSE-IMPECCABLE","NOTICE-IMPECCABLE","references/methods/contract.md"]:
+ for n in ["LICENSE","references/art-direction.md"]:
   assert z.read("ingenium/"+n)==(Path("skills/ingenium")/n).read_bytes()
  assert not any(n.endswith((".js",".mjs",".py")) for n in z.namelist())
 `,archive],{encoding:'utf8'});

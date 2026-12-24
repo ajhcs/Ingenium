@@ -1,20 +1,20 @@
 # Responsive pages and HTML documents
 
-Test with the supplied content, especially long headings, translated controls, identifiers, units and replacement text. The [editable starter](../assets/responsive-starter.html) offers optional patterns. Skip it when worked examples are withheld.
+Let content decide where a layout changes. The [editable starter](../assets/responsive-starter.html) has working patterns for a header, sidebar, table and form. Use whatever parts help.
 
-## Diagnose reflow
+## Problems and fixes
 
-- **Thin text columns.** Inspect the usable width inside the deepest panel. Reduce compounded gutters or stack the sidebar. Grid and flex children may need `min-inline-size: 0`. A grid such as `repeat(auto-fit, minmax(min(100%, 24rem), 1fr))` lets a track shrink below its preferred width.
-- **Fragmented words.** Let prose and actions wrap naturally. Use language-appropriate hyphenation for long words. Scope `overflow-wrap: anywhere` to exceptional tokens such as URLs. Isolate mixed-direction values with `<bdi dir="auto">` where appropriate.
-- **Missing labels or values.** Preserve the user's font setting and requested enlargement. Allow control labels to wrap and their containers to grow. Inspect the selected value inside native controls even when the outer box fits. Provide a way to read or edit the full value. Avoid clipping content or scaling away the enlargement.
-- **Wide tables or diagrams.** Preserve relationships that need two dimensions. Bound scrolling to the region, give it an accessible name and visible keyboard focus, and retain captions and headers. Check that the keyboard can reach the last column and Tab out. Ordinary paragraphs should reflow.
+- **Thin text columns.** Measure the usable width inside the deepest panel. Reduce stacked gutters or move the sidebar below. Grid and flex children may need `min-inline-size: 0`. `repeat(auto-fit, minmax(min(100%, 24rem), 1fr))` lets a track shrink below its preferred width.
+- **Broken words.** Let prose and buttons wrap naturally. Save `overflow-wrap: anywhere` for URLs, IDs and other long tokens. Language-aware hyphenation helps long words.
+- **Ragged headings.** Limit the measure and use `text-wrap: balance`. Forced line breaks fail at the next width.
+- **Clipped labels or values.** Use content-driven heights and unitless line height. Check that the selected value inside a native control is readable. Let the control grow or show the full value nearby.
+- **Wide tables and diagrams.** Keep relationships that need two dimensions. Scroll the region instead of the page, name it, make it focusable by keyboard and keep headers visible. Ordinary paragraphs should still reflow.
+- **Large type that never settles.** Use `clamp()` with a rem component so that it follows the reader's font size.
+- **Full-height sections cut off on phones.** Prefer `min-height: 100svh` to `height: 100vh`.
+- **Components that break in a sidebar.** Use container queries when the component's own width matters more than the window.
+- **Layout jumps.** Give images and embeds dimensions or an aspect ratio.
+- **A desktop page squeezed small.** On a phone, reconsider the order, crop and emphasis. A different composition may serve better.
 
-## Verify affected states
+## Checking
 
-Use a browser or the optional [inspection tools](checks.md). Check narrow and wide layouts, enlarged text and keyboard operation, including expanded, error and long-value states as applicable. For example, sample 320, 390, 768 and 1440 CSS pixels, then stress-test 320 with a 200% root font. Verify the computed root size doubled. Fixed-size children can escape this test.
-
-Check real browser page zoom separately at 200% where available. Record the resulting CSS viewport and zoom setting. A root override, viewport resize, CSS zoom or scaled screenshot cannot verify browser zoom.
-
-Inspect rendered text, overlap, clipping and focus at readable size even when page width passes. Compare wording, units, links and status meanings with the source. Try the changed action and verify its result. After repair, repeat the failing case and check the wide view and affected interactions. Keep the initial failure and repaired result separately, each tied to its revision.
-
-If a browser fails to launch, try available project tooling with sandbox protections intact. Report which checks remain unverified. Never count source inspection as a browser pass.
+Look at a narrow phone, a middle width, and a wide screen, with real long content and the main states open. Around 320, 768 and 1440 px catches most faults. Enlarged text breaks different things from a narrow window, so try a 200% root font or browser zoom as well. Compare the content after any repair to make sure nothing was dropped.
