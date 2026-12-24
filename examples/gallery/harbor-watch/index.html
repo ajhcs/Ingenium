@@ -101,8 +101,9 @@ aside section { padding: 12px 18px; }
 .time output { font-size: 22px; font-weight: 700; flex: 1; text-align: center; }
 .time button { background: var(--page); height: 44px; width: 50px; flex: none; text-align: center; font-size: 13px; }
 .time button:hover { background: var(--press); }
-.go { width: 100%; margin-top: 12px; min-height: 48px; padding: 8px 14px; background: var(--act); color: var(--onact); font-weight: 700; text-align: center; }
-.go { position: sticky; bottom: 0; }
+#act { padding-top: 8px; }
+#act[hidden] { display: none; }
+.go { width: 100%; min-height: 48px; padding: 8px 14px; background: var(--act); color: var(--onact); font-weight: 700; text-align: center; }
 .go.off { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .why { color: var(--alarm); font-size: 13px; margin-top: 6px; }
 #log { padding-top: 6px !important; padding-bottom: 10px !important; box-shadow: inset 0 1px var(--line); }
@@ -115,11 +116,33 @@ aside section { padding: 12px 18px; }
 #log li { display: grid; grid-template-columns: 50px 1fr; color: var(--soft); padding: 2px 0; }
 #log li:first-child { color: var(--ink); }
 
+/* Short screens keep the choices and controls in sight by dropping repeats */
+@media (min-width: 901px) and (max-height: 840px) {
+  .todo h2 { padding: 6px 18px 4px; }
+  .todo button { min-height: 32px; padding: 5px 18px; }
+  .todo button:not([aria-current]) small { display: none; }
+  aside section { padding: 6px 18px; }
+  #ship h3 { font-size: 20px; }
+  #ship .spec { margin: 0 0 4px; }
+  #ship .say { margin-bottom: 4px; }
+  #ship .say.bad { display: none; }
+  #ship h4 { margin: 6px 0 3px; }
+  .opts { gap: 3px; }
+  .opts button { padding-block: 3px; }
+  .opts:not(.berths) button { font-size: 12px; }
+  .time button { height: 40px; }
+  .go { min-height: 40px; }
+  #act { padding: 2px 18px 6px; }
+  #log { padding: 2px 18px 6px !important; }
+  #log header { margin: 0; }
+  #log li:nth-child(n+2) { display: none; }
+}
 @media (max-width: 1240px) {
   body { grid-template-columns: minmax(0, 1fr) 316px; }
   header { gap: 8px 26px; }
   .reading b { font-size: 24px; }
   aside { margin-left: 10px; }
+  .time button { width: 46px; }
 }
 @media (max-width: 900px) {
   body { height: auto; display: flex; flex-direction: column; }
@@ -132,8 +155,9 @@ aside section { padding: 12px 18px; }
   #chart { order: 2; }
   #ship { order: 3; background: var(--panel); }
   #ship > * { max-width: 520px; }
-  .go { position: static; }
-  #log { order: 4; background: var(--panel); padding-bottom: 24px !important; }
+  #act { order: 4; background: var(--panel); }
+  #act > * { max-width: 520px; }
+  #log { order: 5; background: var(--panel); padding-bottom: 24px !important; }
 }
 @media (max-width: 560px) {
   header { padding: 12px 16px; }
@@ -175,6 +199,7 @@ aside section { padding: 12px 18px; }
     <section class="todo" id="todo" aria-label="Needs a decision"></section>
     <section id="ship" aria-label="Selected vessel"></section>
   </div>
+  <section id="act" aria-label="Clearance"></section>
   <section id="log" aria-label="Watch log"></section>
 </aside>
 <div class="sr" role="status" id="live"></div>
@@ -221,6 +246,14 @@ const shipBy = (id, s = state) => s.ships.find(v => v.id === id);
 const berthBy = id => berths.find(b => b.id === id);
 const moves = s => s.ships.flatMap(v => ["in", "out"].filter(d => v[d]).map(d => ({ key: v.id + ":" + d, v, dir: d, ...v[d] })));
 const stay = v => [v.in ? v.in.t + PASSAGE : -60, v.out ? v.out.t - PASSAGE : 1500];
+const deepest = v => Math.max(v.in?.draft ?? 0, v.out?.draft ?? 0);
+const meet = (v, w) => { const [a, b] = stay(v), [c, d] = stay(w); return a < d && b > c; };
+function unfit(v, b) {   // what rules a berth out for a vessel, whoever else is there
+  if (v.len > b.len) return "Too short";
+  if (deepest(v) + 0.5 > b.deep) return "Too shallow";
+  const [a, z] = stay(v);
+  return b.shut && a < b.shut[1] && z > b.shut[0] ? b.why : "";
+}
 const gone = m => m.ok && m.t < now;
 
 const start = Date.now();
@@ -242,9 +275,14 @@ function problems(s) {
   }
   for (const v of s.ships) {
     if (!v.berth) out.push({ key: v.id + ":in", id: v.id, dir: "in", kind: "none", rank: 3, title: `${v.name} has no berth`, text: `Due alongside at ${hhmm(v.in.t + PASSAGE)}.` });
-    else for (const w of s.ships) if (w.berth === v.berth && w.id !== v.id) {
+    else {
+      const b = berthBy(v.berth), bad = unfit(v, b), [a, z] = stay(v);
+      if (bad) out.push({ key: v.id + (v.in ? ":in" : ":out"), id: v.id, dir: v.in ? "in" : "out", kind: "unfit", rank: 2, berth: b.id, title: `${v.name} can’t use ${b.name}`,
+        ...(bad === b.why ? { span: [Math.max(a, b.shut[0]), Math.min(z, b.shut[1])], text: `${b.name} is shut ${hhmm(b.shut[0])}–${hhmm(b.shut[1])}. ${b.why}.` } : { text: `${bad}: ${b.len} m long, ${m1(b.deep)} deep.` }) });
+    }
+    if (v.berth) for (const w of s.ships) if (w.berth === v.berth && w.id !== v.id && meet(v, w)) {
       const [a, b] = stay(v), [c, d] = stay(w);
-      if (a > c && a < d) out.push({ key: v.id + ":in", id: v.id, other: w.id, dir: "in", kind: "berth", rank: 2, span: [a, Math.min(b, d)], berth: v.berth,
+      if (a > c || (a === c && v.id > w.id)) out.push({ key: v.id + ":in", id: v.id, other: w.id, dir: "in", kind: "berth", rank: 2, span: [a, Math.min(b, d)], berth: v.berth,
         title: `${v.name} has to wait for ${berthBy(v.berth).name}`, text: `Alongside at ${hhmm(a)}. ${w.name} leaves at ${hhmm(d)}.` });
     }
   }
@@ -283,9 +321,9 @@ function options(key) {                         // times that work, grouped by t
   }
   return picks.slice(0, 3).sort((a, b) => a.t - b.t).map(p => {
     const left = problems(withTime(key, p.t)), v = shipBy(id);
-    const fixed = before - left.length, snag = left.find(q => q.kind === "berth" && touches(q, id));
+    const fixed = before - left.length, snag = left.find(q => q.kind === "berth" && touches(q, id)), shut = left.find(q => q.kind === "unfit" && q.id === id);
     const under = depth(p.t) - v[dir].draft;
-    return { ...p, note: `${m1(under)} under keel.` + (snag ? ` Blocks ${shipBy(snag.id).name}.` : fixed > 1 ? ` Frees ${berthBy(v.berth)?.name ?? "the berth"}.` : "") };
+    return { ...p, note: `${m1(under)} under keel.` + (shut ? ` ${berthBy(shut.berth).name} won’t do.` : snag?.id === id ? ` Berth still taken.` : snag ? ` Blocks ${shipBy(snag.id).name}.` : fixed > 1 ? ` Frees ${berthBy(v.berth)?.name ?? "the berth"}.` : "") };
   });
 }
 
@@ -341,11 +379,30 @@ function draw(chartOnly = false) {
   const narrow = innerWidth <= 900;
   const W = Math.max(scroller.clientWidth, innerWidth < 700 ? 960 : 640), H = Math.max(scroller.clientHeight, 520);
   const pad = narrow ? 12 : 0, gut = 124 + pad, right = 14, labels = 96, axis = 30, row = Math.min(46, Math.max(36, (H - 380) / 6)), berthH = row * berths.length;
-  const surf = labels + 26, floor = H - berthH - axis - 4, mpx = (floor - surf) / 12;
-  geo = { gut, surf, mpx, W, pm: (W - gut - right) / 720 };
-  const X = t => gut + (t - view) * geo.pm, Y = m => surf + m * mpx;
+  geo = { gut, W, pm: (W - gut - right) / 720 };
+  const X = t => gut + (t - view) * geo.pm;
   const inView = t => t >= view - 1 && t <= view + 720;
   const all = moves(S);
+  const shown = all.filter(m => inView(m.t)).sort((a, b) => a.t - b.t), tags = {};   // in time order, so tab order follows the watch
+  // Labels sit on either side of their line and stack only as high as it takes to keep text and lines apart.
+  const crosses = (p, q) => (p.lane === q.lane && p.tx < q.tx + q.w && q.tx < p.tx + p.w) || (q.lane > p.lane && q.x > p.tx - 5 && q.x < p.tx + p.w) || (p.lane > q.lane && p.x > q.tx - 5 && p.x < q.tx + q.w);
+  const placed = []; let lanes = 1, budget = 0;
+  const place = i => {
+    if (i === shown.length) return true;
+    if (budget-- < 0) return false;
+    const m = shown[i], x = X(m.t), line2 = gone(m) ? `${hhmm(m.t)} crossed` : `${hhmm(m.t)} ${m.dir}${m.ok ? " ✓" : ""}`;
+    const w = Math.max(m.v.name.length * 7.9, line2.length * 7.2) + 8;
+    for (let lane = 0; lane < lanes; lane++) for (const tx of [x - 14, x + 14 - w, x + 5, x - 5 - w]) {
+      const p = { x, tx, w, line2, lane };
+      if (tx < gut || tx + w > W || placed.some(q => crosses(p, q))) continue;
+      placed[i] = tags[m.key] = p; if (place(i + 1)) return true; placed.length = i;
+    }
+    return false;
+  };
+  for (; lanes <= shown.length; lanes++) { placed.length = 0; budget = 3000; if (place(0)) break; }
+  const surf = labels + 26 + Math.max(0, lanes - 3) * 32, floor = H - berthH - axis - 4, mpx = (floor - surf) / 12;
+  Object.assign(geo, { surf, mpx });
+  const Y = m => surf + m * mpx;
   const cur = all.find(m => m.key === sel), badKeys = new Set(P.filter(p => ["bar", "gap", "early", "late"].includes(p.kind)).flatMap(p => [p.key, p.otherKey]));
   let s = `<defs>
     <pattern id="stip" width="13" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="var(--dot)"/><circle cx="8.5" cy="8" r="1" fill="var(--dot)"/></pattern>
@@ -369,9 +426,18 @@ function draw(chartOnly = false) {
     const x1 = X(a), x2 = X(b);
     s += `<path d="M${x1} ${surf}V${Y(depth(a))}M${x2} ${surf}V${Y(depth(b))}" stroke="var(--ink)" stroke-width="1"/>`;
   }
+  // direct label for the selected vessel's window
+  const label = spans.length ? spans.map(([a, b]) => { const full = a === view && b === view + 720; return full ? "Enough water all watch" : a === view ? `Enough water until ${hhmm(b)}` : b === view + 720 ? `Enough water from ${hhmm(a)}` : `Enough water ${hhmm(a)}–${hhmm(b)}`; }) : ["Never enough water in this watch"];
+  const lw = `${esc(cur.v.name)} needs ${m1(cur.draft + MARGIN)}. ${label.join(", ")}.`;
+  const from = (W - right - lw.length * 7.2 - gut) / geo.pm + view;         // set it in the sand, clear of the curve and any keel
+  let ly = need + 18;
+  for (let t = Math.max(view, from); t <= view + 720; t += 10) ly = Math.max(ly, Y(depth(t)) + 18);
+  for (const m of shown) if (m.t > from - 20) ly = Math.max(ly, Y(m.draft) + 18);
+  ly = Math.min(ly, floor - 8);
+  const sy = t => Y(Math.max(depth(t), depth(t - 14), depth(t + 14))) + 18;   // below the curve even where it is steep
   // soundings printed in the water, as on a chart
-  for (let t = view + 60; t < view + 720; t += 60) if (!all.some(m => Math.abs(m.t - t) < 28 && m.draft + 1.9 > depth(t)) && Math.abs(Y(depth(t)) + 13 - need) > 13)
-    s += `<text class="sound" x="${X(t)}" y="${Y(depth(t)) + 18}" text-anchor="middle">${depth(t).toFixed(1)}</text>`;
+  for (let t = view + 60; t < view + 720; t += 60) if (!all.some(m => Math.abs(m.t - t) < 28 && m.draft + 1.9 > depth(t)) && Math.abs(sy(t) - 5 - need) > 13 && (t < from - 25 || Math.abs(sy(t) - ly) > 18))
+    s += `<text class="sound" x="${X(t)}" y="${sy(t)}" text-anchor="middle">${depth(t).toFixed(1)}</text>`;
   // hour axis and grid through the berths
   const by = floor + axis;
   for (let i = 0; i < berths.length; i++) s += `<rect x="${gut}" y="${by + i * row}" width="${W - gut - right}" height="${row - 3}" fill="var(--panel)"/>`;
@@ -408,23 +474,6 @@ function draw(chartOnly = false) {
   // ghost of a time being considered
   if (ghost !== null && inView(ghost)) { const d = cur.draft * mpx, x = X(ghost); s += `<g pointer-events="none">${hull(x, d, 28, "none", "var(--ink)", 'stroke-dasharray="4 3"')}</g>`; }
   // vessels, in time order so tab order follows the watch
-  const shown = all.filter(m => inView(m.t)).sort((a, b) => a.t - b.t), tags = {};
-  // Each label tries both sides of its line and three heights until no label or line crosses another.
-  const placed = [], tries = [];
-  for (let lane = 0; lane < 3; lane++) for (const left of [false, true]) tries.push([lane, left]);
-  const crosses = (p, q) => (p.lane === q.lane && p.tx < q.tx + q.w && q.tx < p.tx + p.w) || (q.lane > p.lane && q.x > p.tx - 5 && q.x < p.tx + p.w) || (p.lane > q.lane && p.x > q.tx - 5 && p.x < q.tx + q.w);
-  const place = i => {
-    if (i === shown.length) return true;
-    const m = shown[i], x = X(m.t), line2 = gone(m) ? `${hhmm(m.t)} crossed` : `${hhmm(m.t)} ${m.dir}${m.ok ? " ✓" : ""}`;
-    const w = Math.max(m.v.name.length * 7.9, line2.length * 7.2) + 8;
-    for (const [lane, left] of tries) {
-      const tx = left ? x + 14 - w : x - 14, p = { x, tx, w, line2, lane };
-      if (tx < gut || tx + w > W || placed.some(q => crosses(p, q))) continue;
-      placed[i] = tags[m.key] = p; if (place(i + 1)) return true; placed.length = i;
-    }
-    return false;
-  };
-  if (!place(0)) shown.forEach((m, i) => tags[m.key] ??= { x: X(m.t), tx: X(m.t) - 14, w: 90, line2: hhmm(m.t), lane: i % 3 });
   for (const m of shown) {
     const x = X(m.t), d = m.draft * mpx, on = m.key === sel, bad = badKeys.has(m.key), past = gone(m);
     const fill = bad ? "var(--alarm)" : m.ok ? "var(--cleared)" : "var(--hull)", ink = bad ? "var(--onalarm)" : m.ok ? "var(--clearedink)" : "var(--hullink)";
@@ -432,7 +481,7 @@ function draw(chartOnly = false) {
     s += `<g class="ship" tabindex="0" role="slider" data-focus="ship-${m.key}" data-ship="${m.key}" aria-label="${esc(m.v.name)}, ${m.dir === "in" ? "inbound" : "outbound"}, bar time" aria-valuemin="0" aria-valuemax="1435" aria-valuenow="${m.t}" aria-valuetext="${hhmm(m.t)}, ${m1(depth(m.t) - m.draft)} under the keel${bad ? ", conflict" : m.ok ? ", cleared" : ""}" ${past ? 'aria-disabled="true" opacity=".55"' : ""}>
       <path d="M${x} ${ty + 19}V${surf - 25}" stroke="var(--ink)" stroke-width="1"/>
       ${on ? `<rect x="${x - 14}" y="${surf + d}" width="28" height="${MARGIN * mpx}" fill="${bad ? "var(--alarmwash)" : "var(--panel)"}" stroke="${bad ? "var(--alarm)" : "var(--ink)"}" stroke-width="1.5" stroke-dasharray="3 3"/>` : ""}
-      ${hull(x, d, 28, fill, bad ? "var(--alarm)" : "var(--ink)", on ? 'style="stroke-width:3"' : "")}${marks(x, d, 28, ink)}
+      ${hull(x, d, 28, fill, bad ? "var(--panel)" : "var(--ink)", on ? 'style="stroke-width:3"' : "")}${marks(x, d, 28, ink)}
       <text x="${x}" y="${surf + d - 9}" text-anchor="middle" style="fill:${ink};font-weight:700">${m.draft.toFixed(1)}</text>
       <rect x="${x - 22}" y="${surf - 26}" width="44" height="${d + 34}" fill="transparent"/>
       <rect class="ring" x="${x - 22}" y="${surf - 32}" width="44" height="${d + 40}"/>
@@ -440,20 +489,12 @@ function draw(chartOnly = false) {
       <text x="${tx}" y="${ty}" style="font-weight:700;font-size:13px${bad ? ";fill:var(--alarm)" : ""}">${esc(m.v.name)}</text>
       <text x="${tx}" y="${ty + 15}" ${bad ? 'style="fill:var(--alarm)"' : 'class="soft"'}>${line2}</text></g>`;
   }
-  // direct label for the selected vessel's window
-  const label = spans.length ? spans.map(([a, b]) => { const full = a === view && b === view + 720; return full ? "Enough water all watch" : a === view ? `Enough water until ${hhmm(b)}` : b === view + 720 ? `Enough water from ${hhmm(a)}` : `Enough water ${hhmm(a)}–${hhmm(b)}`; }) : ["Never enough water in this watch"];
-  const lw = `${esc(cur.v.name)} needs ${m1(cur.draft + MARGIN)}. ${label.join(", ")}.`;
-  const from = (W - right - lw.length * 7.2 - gut) / geo.pm + view;         // set it in the sand, clear of the curve and any keel
-  let ly = need + 18;
-  for (let t = Math.max(view, from); t <= view + 720; t += 10) ly = Math.max(ly, Y(depth(t)) + 18);
-  for (const m of shown) if (m.t > from - 20) ly = Math.max(ly, Y(m.draft) + 18);
-  ly = Math.min(ly, floor - 8);
   s += `<g pointer-events="none"><text x="${W - right - 8}" y="${ly}" text-anchor="end" font-weight="700" style="paint-order:stroke;stroke:var(--sand);stroke-width:5px;stroke-linejoin:round">${lw}</text></g>`;
   // left gutter stays put while the plan scrolls
   s += `<g id="gutter" class="gutter"><rect x="0" y="0" width="${gut}" height="${H}" fill="var(--page)"/>`;
   for (let m = 0; m <= 12; m += 2) s += `<text class="soft" x="${gut - 10}" y="${Y(m) + 4}" text-anchor="end">${m ? m : "Waterline"}</text><path d="M${gut - 6} ${Y(m)}h6" stroke="var(--soft)"/>`;
   s += `<text class="soft" x="${pad}" y="${Y(2) + 4}">Meters</text><text class="soft" x="${pad}" y="${Y(2) + 19}">down</text>`;
-  berths.forEach((b, i) => s += `<text x="${pad}" y="${by + i * row + row / 2 - 4}" style="font-weight:700;font-size:13px">${b.name}</text><text class="soft" x="${pad}" y="${by + i * row + row / 2 + 11}" style="font-size:11px">${b.len} m long, ${b.deep.toFixed(1)}</text>`);
+  berths.forEach((b, i) => s += `<text x="${pad}" y="${by + i * row + row / 2 - 4}" style="font-weight:700;font-size:13px">${b.name}</text><text class="soft" x="${pad}" y="${by + i * row + row / 2 + 11}" style="font-size:12px">${b.len} m long, ${b.deep.toFixed(1)}</text>`);
   s += `</g>`;
   svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = s;
@@ -483,9 +524,9 @@ function panels(probs, cur) {
   // selected vessel
   const v = cur.v, m = v[cur.dir], mine = probs.filter(p => p.key === sel || p.otherKey === sel), serious = mine.filter(p => ["bar", "gap", "early", "late"].includes(p.kind)), past = gone(m);
   const have = depth(m.t), under = have - m.draft;
-  let h = `<h3>${esc(v.name)}</h3><p class="spec">${v.kind}, ${v.len} m, ${cur.dir}${v.berth ? (cur.dir === "in" ? " to " : " from ") + berthBy(v.berth).name : ""}</p>`;
+  let act = "", h = `<h3>${esc(v.name)}</h3><p class="spec">${v.kind}, ${v.len} m, ${cur.dir}${v.berth ? (cur.dir === "in" ? " to " : " from ") + berthBy(v.berth).name : ""}</p>`;
   h += serious.length ? `<p class="say bad">${under < 0 ? `The keel would be ${m1(-under)} into the sand at ${hhmm(m.t)}.` : esc(serious[0].text)}</p>`
-    : `<p class="say">${past ? "Crossed" : m.ok ? "Cleared to cross" : "Can cross"} at ${hhmm(m.t)} with ${m1(under)} under the keel.</p>`;
+    : `<p class="say">${past ? "Crossed" : m.ok ? "Cleared to cross" : "Can cross"} at ${hhmm(m.t)} with ${m1(under)} under the keel.${mine.length ? " " + (mine[0].kind === "none" ? "No berth yet." : esc(mine[0].text)) : ""}</p>`;
   if (!past) {
     if (serious.length) { const o = options(sel);
       h += `<h4>${o.length ? "Times that work" : "No safe time before 05:30"}</h4><div class="opts">` + o.map((q, i) => `<button data-focus="opt-${i}" data-time="${q.t}"><b>${hhmm(q.t)}</b><span>${q.tag}<br>${esc(q.note)}</span></button>`).join("") + `</div>`; }
@@ -493,21 +534,19 @@ function panels(probs, cur) {
     if (cur.dir === "in") {
       h += `<h4>Berth</h4><div class="opts berths">` + berths.map(b => { const r = refuse(v, b); return `<button data-focus="b-${b.id}" data-berth="${b.id}" aria-pressed="${v.berth === b.id}" ${r && v.berth !== b.id ? 'aria-disabled="true"' : ""}><b>${b.name}</b><span>${v.berth === b.id ? (r || "Assigned") : r || "Free"}</span></button>`; }).join("") + `</div>`;
     }
-    h += m.ok ? `<button class="go off" data-focus="go" data-clear="0">Withdraw clearance</button>`
-      : `<button class="go ${serious.length || !v.berth ? "off" : ""}" data-focus="go" data-clear="1">Clear to cross at ${hhmm(m.t)}</button>`;
-    if (why) h += `<p class="why" role="alert">${esc(why)}</p>`;
+    act += m.ok ? `<button class="go off" data-focus="go" data-clear="0">Withdraw clearance</button>`
+      : `<button class="go ${mine.length ? "off" : ""}" data-focus="go" data-clear="1">Clear to cross at ${hhmm(m.t)}</button>`;
+    if (why) act += `<p class="why" role="alert">${esc(why)}</p>`;
   }
-  $("ship").innerHTML = h;
+  $("ship").innerHTML = h; $("act").innerHTML = act; $("act").hidden = !act;
   // log
   $("log").innerHTML = `<header><h2>Watch log</h2><button data-focus="undo" id="undo" ${undo.length ? "" : "disabled"} title="${undo.length ? esc(undo.at(-1).text) : ""}">Undo</button><button data-focus="redo" id="redo" ${redo.length ? "" : "disabled"}>Redo</button></header>
     <ol>${state.log.slice(0, 2).map(l => `<li><span>${hhmm(l.t)}</span><span>${esc(l.text)}</span></li>`).join("")}</ol>`;
 }
 function refuse(v, b) {         // why a berth won't do, or an empty string
-  if (v.len > b.len) return "Too short";
-  if (v.in.draft + 0.5 > b.deep) return "Too shallow";
-  const [a, z] = stay(v);
-  if (b.shut && a < b.shut[1] && z > b.shut[0]) return b.why;
-  const w = state.ships.find(o => o.id !== v.id && o.berth === b.id && a < stay(o)[1] && z > stay(o)[0]);
+  const bad = unfit(v, b);
+  if (bad) return bad;
+  const a = stay(v)[0], w = state.ships.find(o => o.id !== v.id && o.berth === b.id && meet(v, o));
   if (!w) return "";
   const [c, d] = stay(w);
   return c > a ? `${w.name} from ${hhmm(c)}` : d > 1440 ? `${w.name} is there` : `${w.name} to ${hhmm(d)}`;

@@ -141,7 +141,7 @@ tbody th { padding-left: 0; width: 30%; }
 thead td { width: 30%; padding-left: 0; }
 td.in { background: var(--dado); color: #fff; }
 td.out { background: rgb(255 255 255 / .38); color: #37554E; }
-.today { box-shadow: inset 0 -6px 0 var(--flex); }
+.today { box-shadow: inset 0 -6px 0 var(--ink); }
 .find p + p { margin-top: .8rem; }
 .find strong { font: 800 1.3125rem/1.25 var(--display); letter-spacing: -.01em; display: block; }
 .street { display: block; width: calc(100% + 2 * var(--gutter)); height: auto; margin: 2.5rem calc(-1 * var(--gutter)) 0; }
@@ -377,7 +377,7 @@ footer p { max-width: 44rem; }
     <rect x="470" y="60" width="500" height="82" fill="#12332B"/><text x="720" y="118" text-anchor="middle" font-family="Solway" font-weight="800" font-size="54" letter-spacing="-1.5" fill="#fff">Mendable</text>
     <g fill="#A3231B"><rect x="470" y="142" width="500" height="10"/><rect x="486" y="340" width="312" height="60"/></g>
     <rect x="500" y="170" width="284" height="162" fill="#12332B"/><rect x="508" y="178" width="268" height="146" fill="#FFE9A3"/>
-    <rect x="818" y="170" width="122" height="230" fill="#12332B"/><rect x="830" y="182" width="98" height="140" fill="#FFE9A3"/><circle cx="836" cy="350" r="6" fill="#FFC62E"/>
+    <rect x="818" y="170" width="122" height="230" fill="#12332B"/><rect x="830" y="182" width="98" height="140" fill="#FFE9A3"/><circle cx="836" cy="350" r="6" fill="#fff"/>
     <!-- window display -->
     <g fill="#12332B"><path d="M508 300h268v6H508z"/><path d="M528 300v-7h36v7zM544 293l-14-38 30-22 3 4-26 20 13 36z"/><path d="M552 224l30-6 12 28-52 8z"/><rect x="608" y="256" width="66" height="44" rx="8"/><path d="M622 257c0-18 38-18 38 0" fill="none" stroke="#12332B" stroke-width="4"/><path d="M694 300v-8h70v8zM700 278v-20c0-6 4-8 8-8h42c8 0 10 4 10 10v32h-20c4-14 2-22-4-24h-20c-4 0-4 2-4 4v6z"/><circle cx="765" cy="262" r="9" fill="none" stroke="#12332B" stroke-width="4"/></g>
     <g fill="#FFE9A3"><circle cx="626" cy="278" r="13"/><rect x="646" y="266" width="22" height="12"/></g>
@@ -441,6 +441,12 @@ function whenText(days) {
   const { d, i } = nextDay(days), [a, b] = HOURS[d];
   if (!i) return `Today, until ${clock(b)}`;
   return `${i === 1 ? "Tomorrow" : DAYS[d]}, ${clock(a)} to ${clock(b)}`;
+}
+
+/** The same day with its date, for a note that may be read next week. */
+function dateText(days) {
+  const { d, i } = nextDay(days), [a, b] = HOURS[d], on = new Date(); on.setDate(on.getDate() + i);
+  return `${DAYS[d]} ${on.getDate()} ${on.toLocaleString("en-GB", { month: "long" })}, ${clock(a)} to ${clock(b)}`;
 }
 
 let thing = "lamp";
@@ -508,7 +514,7 @@ $("faults").addEventListener("click", e => { const b = e.target.closest("button"
 
 $("copy").addEventListener("click", async () => {
   const t = THINGS[thing], f = t.faults[chosen[thing]];
-  const text = `Mendable, 14 Tanner’s Row, Eastmoor. 01632 960148\nMy ${t.name}: ${f.say}\nCan it be mended? ${verdict(f)} ${$("count").textContent}\nUsually ${f.cost}, ${f.time.toLowerCase()}. £8 to look, off the bill if it’s mended.\nBest day: ${whenText(t.days)} (${t.who} is in)`;
+  const text = `Mendable, 14 Tanner’s Row, Eastmoor. 01632 960148\nMy ${t.name}: ${f.say}\nCan it be mended? ${verdict(f)} ${$("count").textContent}\nUsually ${f.cost}, ${f.time.toLowerCase()}. £8 to look, off the bill if it’s mended.\nBest day: ${dateText(t.days)} (${t.who} is in)`;
   try { await navigator.clipboard.writeText(text); $("copied").textContent = "Copied. Paste it into a message or your notes."; }
   catch { // clipboard blocked: select a visible copy instead
     const o = $("copied"); o.innerText = text; const r = document.createRange(); r.selectNodeContents(o);

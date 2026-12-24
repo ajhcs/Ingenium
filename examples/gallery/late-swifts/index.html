@@ -52,13 +52,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .chart text { font-size: 1rem; fill: var(--soot); font-feature-settings: "lnum", "tnum" }
 .month { stroke: var(--sky-light); stroke-width: 2 }
 .mean { stroke: var(--soot); stroke-width: 1.5; stroke-dasharray: 2 4 }
+.leader { stroke: var(--soot); stroke-width: 1; opacity: .45 }
 .bird { fill: var(--soot) }
 .stub { fill: none; stroke: var(--soot); stroke-width: 3; stroke-dasharray: 9 4 5 6 3 9 }
 .hit { fill: transparent }
 .tip { visibility: hidden }
-.chart .tip, .chart .note { paint-order: stroke; stroke: var(--sky); stroke-width: 5px; stroke-linejoin: round }
+.chart .tip, .chart .note { paint-order: stroke; stroke: var(--sky); stroke-width: 9px; stroke-linejoin: round }
 .chart .gap { font-weight: 600 }
 [aria-selected=true] .bird { fill: var(--brick) }
+[aria-selected=true] .leader { stroke: var(--brick); opacity: 1 }
 [aria-selected=true] .stub { stroke: var(--brick) }
 [aria-selected=true] text { fill: var(--brick); font-weight: 700 }
 [aria-selected=true] .tip { visibility: visible }
@@ -184,8 +186,8 @@ const years = [...document.querySelectorAll('#numbers tbody tr')].map(tr => {
   return { year, first: read(tr.cells[1]), last: read(tr.cells[2]), watchers };
 });
 const missing = {
-  2003: 'The notebook was lost',
-  2020: 'Leaving not recorded'
+  2003: '2003: notebook lost',
+  2020: '2020: no leaving date'
 };
 const FROM = 13, TO = 149;           // 14 April to 28 August
 const chart = document.getElementById('chart');
@@ -222,9 +224,12 @@ function draw() {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const left = 2.6 * rem, head = 3.6 * rem;
   const pitch = Math.max(wide ? 35 : 29, rem * 1.4), depth = wide ? 50 : 31;
-  const height = head + pitch * years.length + 1.6 * rem;
+  // A year with missing dates gets a taller row, so its note can sit level with its own label.
+  const extra = Math.max(wide ? 34 : 20, rem * 1.2);
+  const gapsBefore = i => years.slice(0, i).filter(d => !d.last).length;
+  const height = head + pitch * years.length + extra * 2 + 1.6 * rem;
   const x = day => left + (day - FROM) / (TO - FROM) * (width - left);
-  const y = i => head + pitch * i + pitch * .75;
+  const y = i => head + pitch * i + extra * gapsBefore(i) + pitch * .75;
   const middle = x(76);              // mid June
   const base = rem * .32;            // centres text on a wingtip
 
@@ -234,12 +239,13 @@ function draw() {
      <text x="${x(day)}" y="${height - .2 * rem}" text-anchor="middle">1 ${wide ? name : name.slice(0, 3)}</text>`).join('');
 
   // Each average is written on the row with missing dates, where nothing else needs the space.
+  let lines = '';
   const means = [[0, 9, 7], [20, 29, 24]].map(([from, to, at]) => {
     const list = years.slice(from, to + 1);
     return [['first', 'end', -7], ['last', 'start', 7]].map(([key, anchor, gap]) => {
       const day = average(list, key), px = x(day);
-      return `<line class="mean" x1="${px}" x2="${px}" y1="${y(from) - pitch * .5}" y2="${y(to) + pitch * .4}"/>
-        <text class="note" data-near="${at}" text-anchor="${anchor}"><tspan x="${px + gap}" y="${y(at) - .3 * rem}">average</tspan><tspan x="${px + gap}" dy="1.05rem">${short(dayName(day))}</tspan></text>`;
+      lines += `<line class="mean" x1="${px}" x2="${px}" y1="${y(from) - pitch * .5}" y2="${y(to) + pitch * .4}"/>`;
+      return `<text class="note" data-near="${at}" text-anchor="${anchor}"><tspan x="${px + gap}" y="${y(at) + 1.15 * rem}">average</tspan><tspan x="${px + gap}" dy="1.05rem">${short(dayName(day))}</tspan></text>`;
     }).join('');
   }).join('');
 
@@ -251,19 +257,20 @@ function draw() {
     } else if (d.first) {
       const a = x(d.first.day), s = x(14) - x(0);
       mark = `<path class="stub" d="M${a} ${py}q${s * .45} ${-depth * .5} ${s} ${-depth * .78}"/>
-              <text class="gap" text-anchor="middle" x="${x(87)}" y="${py - depth + base + pitch * .3}">${missing[d.year]}</text>`;
+              <text class="gap" text-anchor="middle" x="${x(87)}" y="${py + base}">${missing[d.year]}</text>`;
     } else {
-      mark = `<text class="gap" text-anchor="middle" x="${middle}" y="${py - depth + base + pitch * .3}">${missing[d.year]}</text>`;
+      mark = `<text class="gap" text-anchor="middle" x="${middle}" y="${py + base}">${missing[d.year]}</text>`;
     }
     const tips = (d.first ? `<text class="tip" text-anchor="end" x="${x(d.first.day) - 5}" y="${py + base}">${short(d.first.text)}</text>` : '')
       + (d.last ? `<text class="tip" x="${x(d.last.day) + 5}" y="${py + base}">${short(d.last.text)}</text>` : '');
     return `<g role="option" id="y${d.year}" aria-selected="false" aria-label="${sentence(d)}">
-      <rect class="hit" x="0" y="${py - pitch * .75}" width="${width}" height="${pitch}"/>
+      <rect class="hit" x="0" y="${py - pitch * .75}" width="${width}" height="${pitch + (d.last ? 0 : extra)}"/>
+      ${d.first ? `<line class="leader" x1="${left - .3 * rem}" x2="${x(d.first.day) - 3}" y1="${py}" y2="${py}"/>` : ''}
       ${mark}<text x="0" y="${py + base}">${d.year}</text>${tips}</g>`;
   }).join('');
 
   chart.innerHTML = `<svg height="${height}" viewBox="0 0 ${width} ${height}" role="presentation"
-    ><g aria-hidden="true">${months}</g>${rows}<g aria-hidden="true" pointer-events="none">${means}</g></svg>`;
+    ><g aria-hidden="true">${months}${lines}</g>${rows}<g aria-hidden="true" pointer-events="none">${means}</g></svg>`;
   options = [...chart.querySelectorAll('[role=option]')];
   select(selected);
 }

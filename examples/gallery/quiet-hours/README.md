@@ -7,14 +7,14 @@ A nine-slide talk asking a city council to change its night delivery rules. It i
 **Worth borrowing**
 
 - One axis fixed across a whole deck, so the closing change is visible without explanation.
-- `#BFCBEE` night, `#FFC21A` day, `#14163A` ink, `#B8240A` for loud noise and the arrow that moves it. Large flat areas survive a washed-out projector better than thin lines.
-- Overpass, which descends from highway signs: headings 900 at 78 to 172 px, body 32 to 48 px, notes 28 px on a 1920 px slide.
+- `#BFCBEE` night, `#FFC21A` day, `#14163A` ink, `#B8240A` for loud noise and the arrow that moves it.
+- Overpass, which descends from highway signs: on a 1920 px slide, weight 900 for headings. The title is 152 and 284 px, the closing ask 172, other headings 78 to 92, and slide 5’s narrow column 54. Body is 32 to 66 px and most notes are 28.
 - Density that swings from one number (slide 2) to a full cost table (slide 8).
 
 **Wrong for** a talk with no shared scale, or a sombre subject such as a fatal collision.
 
 **Other directions.** A resident's sleep diary, one entry per slide. Or a sound-led talk built from recordings, with almost no text.
 
-**Open it.** Open `index.html`. Use the arrows, Space, Page Up/Down, Home/End, 1 to 9, or F for full screen. Print to PDF with background graphics on for one slide per page. Data sits at the top of the script.
+**Open it.** Open `index.html`. Use the arrows, Space, Page Up/Down, Home/End, 1 to 9, or F for full screen. Print to PDF with background graphics on for one slide per page.
 
 **Limits.** Charts need JavaScript. A narrow portrait phone shows a scroll of small slides. The projector check was simulated. The noise chart starts at 30 dB, as labelled.

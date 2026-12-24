@@ -180,7 +180,7 @@
     },
     {
       "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/813772f",
-      "use": "Reviewed for ideas: contraindications beside options and failure/fix pairs. No upstream text, data or code included."
+      "use": "Interface failure table in skills/ingenium/references/interfaces.md adapts selected rows 100-141 of ux-guidelines.csv under MIT; notice at skills/ingenium/LICENSE-UI-UX-PRO-MAX. Contraindications beside options informed other pages. No upstream code included."
     }
   ],
   "assets": "Examples contain original synthetic MIT artwork and original limited font sources, plus three selected unmodified DejaVu font files with separate retained notices/hashes. No private brief, annotations or benchmark references are distributed. Sixteen selected Radix Colors CSS scales are bundled with exact MIT notice/provenance. Optional local Fontsource/Iconify/Fluent/Hero sources and Bulma/Open Props CSS are not vendored; selected exports retain their applicable notices and scoped evidence.",

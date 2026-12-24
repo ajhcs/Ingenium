@@ -19,6 +19,6 @@ For most projects that span sessions, a short note is enough. List the chosen di
 
 When a search returns nothing suitable, say so and design from the brief. A weak match can pull the work in the wrong direction. Keep the license notice with any asset you use.
 
-If an export fails, find out whether capture, encoding, saving or opening broke before you change the design. Open the new file yourself before sending it.
+If an export fails, find out whether capture, encoding, saving or opening broke before you change the design. Open the new file yourself before sending it. After converting between formats, compare fonts, line breaks, cropping and structure with the source.
 
 To see which version of this skill you have, open [release identity](../RELEASE.md).

@@ -15,8 +15,8 @@
 
 **Other directions.** A tide table with times as the image, or one poem set as a wave between two margins.
 
-**Open** `index.html`; print at A2 with background graphics on. There is no bleed or spot-color separation; add both before press.
+**Open** `index.html`, which scales to the window; print at A2 with background graphics on. There is no bleed or spot-color separation; add both before press.
 
 **Before real use, have a native Arabic reader review the wording and the drawn title.** Neither has had that review.
 
-Font: Cairo, SIL Open Font License, upright weights subset.
+Font: [Cairo](https://github.com/Gue3bara/Cairo), from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/cairo), SIL Open Font License, upright weights subset.

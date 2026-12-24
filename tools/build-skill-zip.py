@@ -15,7 +15,7 @@ def build(destination, *, repository=None, identity=None):
                  for source in sorted((skill / "references").rglob("*.md")))
     for name in ("responsive-starter.html", "common-measure.html"):
         files.append((skill / "assets" / name, "ingenium/assets/" + name))
-    for notice in ("LICENSE",):
+    for notice in ("LICENSE", "LICENSE-UI-UX-PRO-MAX"):
         files.append((skill / notice, "ingenium/" + notice))
     # Ignore rules are a packaging boundary, not permission to bundle private notes.
     visible = set(subprocess.check_output(["git", "-C", str(repository), "ls-files", "--cached", "--others", "--exclude-standard", "-z"], text=True).split("\0"))

@@ -61,9 +61,9 @@ figcaption, caption { font-size: 9pt; line-height: 11.5pt; font-weight: 700; tex
 figcaption span, caption span { font-weight: 400; }
 svg { display: block; }
 
-#s5 h1 { margin-top: 4mm; margin-bottom: 1mm; }
-#s5 h2 { margin-top: 2.6mm; }
-#s5 td, #s5 th { padding-top: .6mm; padding-bottom: .5mm; }
+#s5 h1, #s6 h1 { margin-top: 4mm; margin-bottom: 1mm; }
+#s5 h2, #s6 h2 { margin-top: 2.6mm; }
+#s5 td, #s5 th, #s6 td, #s6 th { padding-top: .6mm; padding-bottom: .5mm; }
 .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
 
 /* ---------- drawing pens: units are valve millimetres, 5 units = 1 mm on paper ---------- */
@@ -88,10 +88,11 @@ svg { display: block; }
 .bar label { font-weight: 700; }
 .bar input { width: 130px; height: 36px; padding: 2px 10px 0; font: 700 16px Archivo, Arial, sans-serif; border: 2px solid #000; border-radius: 0; background: #fff; color: #000; }
 .bar button { height: 36px; padding: 2px 14px 0; font: 700 14px Archivo, Arial, sans-serif; border: 2px solid #000; border-radius: 0; background: #000; color: #fff; cursor: pointer; }
-.bar output { min-width: 330px; }
+.bar output { min-width: 390px; }
 :focus-visible { outline: 3px solid #0B57D0; outline-offset: 2px; }
 .req:target, tr:target > * { background: #FFE66B; }
-.num:hover { text-decoration: underline; }
+.cite { text-decoration: none; }
+.num:hover, .cite:hover { text-decoration: underline; }
 
 @page { size: A4; margin: 0; }
 @media print {
@@ -111,7 +112,7 @@ svg { display: block; }
   <label for="q">Go to clause</label>
   <input id="q" autocomplete="off" spellcheck="false" placeholder="4.3.2 or T6" aria-describedby="msg">
   <button>Go</button>
-  <output id="msg">Press / to start. Click any number to copy its citation.</output>
+  <output id="msg">Press / to start. Click a clause, row or T number to copy its citation.</output>
 </form>
 
 <!-- ============================== PAGE 11 ============================== -->
@@ -129,7 +130,7 @@ svg { display: block; }
   <div class="req" id="c4.1.1"><a class="num" href="#c4.1.1">4.1.1</a><p>Each valve shall isolate the outlet of one filter from a flow of <data data-k="flow">110 L/s</data>.</p><span class="proof"><i class="m t" title="Test">T</i>SAT</span></div>
   <div class="req" id="c4.1.2"><a class="num" href="#c4.1.2">4.1.2</a><p>The valve shall close on loss of instrument air, loss of the <data data-k="volts">24 V DC</data> supply or loss of the open command. It shall not need stored air or a battery to close.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <div class="req" id="c4.1.3"><a class="num" href="#c4.1.3">4.1.3</a><p>The valve shall close against a differential pressure of <data data-k="dp">10 bar</data>, applied from either side.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
-  <div class="req" id="c4.1.4"><a class="num" href="#c4.1.4">4.1.4</a><p>Closing travel shall take <data data-k="tclose">3.0 s to 5.0 s</data>, to limit surge in the outlet main.</p><span class="proof"><i class="m t" title="Test">T</i>SAT</span></div>
+  <div class="req" id="c4.1.4"><a class="num" href="#c4.1.4">4.1.4</a><p>Closing travel shall take <data data-k="tclose">3.0 s to 5.0 s</data>, to limit surge in the outlet main.</p><span class="proof"><i class="m t" title="Test">T</i>FAT, SAT</span></div>
 
   <h2><span>4.2</span><span>Body and materials</span></h2>
   <div class="req" id="c4.2.1"><a class="num" href="#c4.2.1">4.2.1</a><p>The body shall be a lugged butterfly type, <data data-k="dn">DN 200</data>, <data data-k="pn">PN 16</data>, in ductile iron <span class="nb">EN-GJS-400-15</span>.</p><span class="proof"><i class="m" title="Inspection">I</i>FAT</span></div>
@@ -288,58 +289,65 @@ svg { display: block; }
   <nav class="tabs" aria-label="Sections"><a href="#s4" aria-label="Section 4, General requirements">4</a><a href="#s5" aria-label="Section 5, Dimensions">5</a><a href="#s6" aria-label="Section 6, Control and states" aria-current="true">6</a><a href="#s7" aria-label="Section 7, Performance and tests">7</a></nav>
   <h1><span>6</span><span>Control and states</span></h1>
   <figure>
-    <figcaption>Figure 6-1 <span>Valve states. The solenoid valve is energised only in OPENING and OPEN. Transitions T1 to T8 are in Table 6-1.</span></figcaption>
-    <svg class="sd" width="176mm" height="86mm" viewBox="0 0 880 430" role="img" aria-label="State diagram with five states, Closed, Opening, Open, Closing and Fault, joined by transitions T1 to T8 as listed in Table 6-1. At power-up the valve enters Closing.">
+    <figcaption>Figure 6-1 <span>Valve states. The solenoid valve is energised only in OPENING and OPEN. Transitions T1 to T10 are in Table 6-1.</span></figcaption>
+    <svg class="sd" width="176mm" height="84.8mm" viewBox="0 4 880 424" role="img" aria-label="State diagram with five states, Closed, Opening, Open, Closing and Fault, joined by transitions T1 to T10 as listed in Table 6-1. At power-up the valve enters Closing.">
       <defs><marker id="go" viewBox="0 0 12 10" markerWidth="13" markerHeight="11" refX="11" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L12 5L0 10z"/></marker></defs>
       <path class="w" d="M100 172V52H346"/>
-      <path class="w" d="M530 36H770V168"/>
-      <path class="w" d="M770 252V392H534"/>
+      <path class="w" d="M530 72H730V168"/>
+      <path class="w" d="M730 252V362H534"/>
       <path class="w" d="M350 378H100V256"/>
       <path class="w" d="M440 92V165"/>
       <path class="w" d="M440 342V259"/>
-      <path class="w" d="M344 212H194"/>
-      <path class="w" d="M530 70H610V360H534"/>
+      <path class="w" d="M344 196H194"/>
+      <path class="w" d="M530 34H850V400H534"/>
+      <path class="w" d="M640 212H540"/>
+      <path class="w" d="M190 230H340"/>
       <circle cx="288" cy="410" r="7"/><path class="w" d="M295 410H346"/><text x="276" y="415" text-anchor="end">Power-up, see 6.1.2</text>
 
       <rect class="box" x="10" y="172" width="180" height="80"/><text class="nm" x="24" y="199">CLOSED</text><text x="24" y="220">Solenoid off</text><text x="24" y="237">ZSC made</text>
       <rect class="box" x="350" y="12" width="180" height="80"/><text class="nm" x="364" y="39">OPENING</text><text x="364" y="60">Solenoid on</text><text x="364" y="77">Opening timer runs</text>
-      <rect class="box" x="680" y="172" width="180" height="80"/><text class="nm" x="694" y="199">OPEN</text><text x="694" y="220">Solenoid on</text><text x="694" y="237">ZSO made</text>
+      <rect class="box" x="640" y="172" width="180" height="80"/><text class="nm" x="654" y="199">OPEN</text><text x="654" y="220">Solenoid on</text><text x="654" y="237">ZSO made</text>
       <rect class="box" x="350" y="342" width="180" height="80"/><text class="nm" x="364" y="369">CLOSING</text><text x="364" y="390">Solenoid off</text><text x="364" y="407">Closing timer runs</text>
       <rect class="box" x="350" y="172" width="180" height="80"/><text class="nm" x="364" y="199">FAULT</text><text x="364" y="220">Solenoid off</text><text x="364" y="237">Alarm XA latched</text>
       <rect x="344" y="166" width="192" height="92" fill="none" stroke="#000" stroke-width="1.4"/>
 
-      <rect class="tag" x="85" y="100" width="30" height="24"/><text class="id" x="100" y="117">T1</text><rect class="tag" x="665" y="24" width="30" height="24"/><text class="id" x="680" y="41">T2</text><rect class="tag" x="595" y="200" width="30" height="24"/><text class="id" x="610" y="217">T3</text><rect class="tag" x="755" y="310" width="30" height="24"/><text class="id" x="770" y="327">T4</text><rect class="tag" x="185" y="366" width="30" height="24"/><text class="id" x="200" y="383">T5</text><rect class="tag" x="425" y="116" width="30" height="24"/><text class="id" x="440" y="133">T6</text><rect class="tag" x="425" y="286" width="30" height="24"/><text class="id" x="440" y="303">T7</text><rect class="tag" x="261" y="200" width="30" height="24"/><text class="id" x="276" y="217">T8</text>
+      <rect class="tag" x="85" y="100" width="30" height="24"/><text class="id" x="100" y="117">T1</text><rect class="tag" x="665" y="60" width="30" height="24"/><text class="id" x="680" y="77">T2</text><rect class="tag" x="835" y="200" width="30" height="24"/><text class="id" x="850" y="217">T3</text><rect class="tag" x="715" y="300" width="30" height="24"/><text class="id" x="730" y="317">T4</text><rect class="tag" x="185" y="366" width="30" height="24"/><text class="id" x="200" y="383">T5</text><rect class="tag" x="425" y="116" width="30" height="24"/><text class="id" x="440" y="133">T6</text><rect class="tag" x="425" y="286" width="30" height="24"/><text class="id" x="440" y="303">T7</text><rect class="tag" x="252" y="184" width="30" height="24"/><text class="id" x="267" y="201">T8</text><rect class="tag" x="573" y="200" width="30" height="24"/><text class="id" x="588" y="217">T9</text><rect class="tag" x="247" y="218" width="36" height="24"/><text class="id" x="265" y="235">T10</text>
       <text x="122" y="106">Open command</text><text x="122" y="123">and air ready</text>
-      <text x="786" y="106">ZSO makes</text>
-      <text x="632" y="306">Command, air</text><text x="632" y="323">or power lost</text>
+      <text x="746" y="126">ZSO makes</text>
+      <text x="752" y="308">Command,</text><text x="752" y="325">air or power</text><text x="752" y="342">lost</text>
       <text x="122" y="330">ZSC makes</text>
       <text x="462" y="126"><tspan font-weight="700">12.0 s</tspan>, no ZSO</text>
       <text x="462" y="302"><tspan font-weight="700">8.0 s</tspan>, no ZSC</text>
-      <text x="276" y="243" text-anchor="middle">Reset at valve</text>
+      <text x="267" y="177" text-anchor="middle">Reset at valve</text>
+      <text x="267" y="262" text-anchor="middle">ZSC lost for <tspan font-weight="700">2.0 s</tspan></text>
+      <text x="588" y="243" text-anchor="middle">ZSO lost</text><text x="588" y="260" text-anchor="middle">for <tspan font-weight="700">2.0 s</tspan></text>
     </svg>
   </figure>
 
-  <table id="t6-1" style="margin-top:3.5mm"><caption>Table 6-1 <span>Transitions. The only other entry is at power-up, under 6.1.2.</span></caption>
+  <table id="t6-1" style="margin-top:2mm"><caption>Table 6-1 <span>Transitions. The only other entry is at power-up, under 6.1.2.</span></caption>
     <colgroup><col style="width:12mm"><col style="width:22mm"><col style="width:22mm"><col><col style="width:54mm"></colgroup>
     <thead><tr><th>ID</th><th>From</th><th>To</th><th>When</th><th>Action</th></tr></thead>
     <tbody>
-      <tr id="T1"><th>T1</th><td>CLOSED</td><td>OPENING</td><td>Open command present and air at or above <data data-k="ready">5.1 bar</data></td><td>Energise solenoid, start timer</td></tr>
-      <tr id="T2"><th>T2</th><td>OPENING</td><td>OPEN</td><td>ZSO makes</td><td>Stop timer</td></tr>
-      <tr id="T3"><th>T3</th><td>OPENING</td><td>CLOSING</td><td>Open command removed, air below <data data-k="trip">4.5 bar</data>, or <data data-k="volts">24 V DC</data> lost</td><td>De-energise solenoid, restart timer</td></tr>
-      <tr id="T4"><th>T4</th><td>OPEN</td><td>CLOSING</td><td>Same conditions as T3</td><td>De-energise solenoid, start timer</td></tr>
-      <tr id="T5"><th>T5</th><td>CLOSING</td><td>CLOSED</td><td>ZSC makes</td><td>Stop timer</td></tr>
-      <tr id="T6"><th>T6</th><td>OPENING</td><td>FAULT</td><td>Timer reaches <data data-k="aopen">12.0 s</data> and ZSO has not made</td><td>De-energise solenoid, latch alarm XA</td></tr>
-      <tr id="T7"><th>T7</th><td>CLOSING</td><td>FAULT</td><td>Timer reaches <data data-k="aclose">8.0 s</data> and ZSC has not made</td><td>Latch alarm XA</td></tr>
-      <tr id="T8"><th>T8</th><td>FAULT</td><td>CLOSED</td><td>Reset pressed at the valve while ZSC is made</td><td>Clear alarm XA</td></tr>
+      <tr id="T1"><th><a class="cite" data-in="Table 6-1 " href="#T1">T1</a></th><td>CLOSED</td><td>OPENING</td><td>Open command present and air at or above <data data-k="ready">5.1 bar</data></td><td>Energise solenoid, start timer</td></tr>
+      <tr id="T2"><th><a class="cite" data-in="Table 6-1 " href="#T2">T2</a></th><td>OPENING</td><td>OPEN</td><td>ZSO makes</td><td>Stop timer</td></tr>
+      <tr id="T3"><th><a class="cite" data-in="Table 6-1 " href="#T3">T3</a></th><td>OPENING</td><td>CLOSING</td><td>Open command removed, air below <data data-k="trip">4.5 bar</data>, or <data data-k="volts">24 V DC</data> lost</td><td>De-energise solenoid, restart timer</td></tr>
+      <tr id="T4"><th><a class="cite" data-in="Table 6-1 " href="#T4">T4</a></th><td>OPEN</td><td>CLOSING</td><td>Same conditions as T3</td><td>De-energise solenoid, start timer</td></tr>
+      <tr id="T5"><th><a class="cite" data-in="Table 6-1 " href="#T5">T5</a></th><td>CLOSING</td><td>CLOSED</td><td>ZSC makes</td><td>Stop timer</td></tr>
+      <tr id="T6"><th><a class="cite" data-in="Table 6-1 " href="#T6">T6</a></th><td>OPENING</td><td>FAULT</td><td>Timer reaches <data data-k="aopen">12.0 s</data> and ZSO has not made</td><td>De-energise solenoid, latch alarm XA</td></tr>
+      <tr id="T7"><th><a class="cite" data-in="Table 6-1 " href="#T7">T7</a></th><td>CLOSING</td><td>FAULT</td><td>Timer reaches <data data-k="aclose">8.0 s</data> and ZSC has not made</td><td>Latch alarm XA</td></tr>
+      <tr id="T8"><th><a class="cite" data-in="Table 6-1 " href="#T8">T8</a></th><td>FAULT</td><td>CLOSED</td><td>Reset pressed at the valve while ZSC is made</td><td>Clear alarm XA</td></tr>
+      <tr id="T9"><th><a class="cite" data-in="Table 6-1 " href="#T9">T9</a></th><td>OPEN</td><td>FAULT</td><td>ZSO lost for <data data-k="lost">2.0 s</data>, no T4 condition</td><td>De-energise solenoid, latch alarm XA</td></tr>
+      <tr id="T10"><th><a class="cite" data-in="Table 6-1 " href="#T10">T10</a></th><td>CLOSED</td><td>FAULT</td><td>ZSC lost for <data data-k="lost">2.0 s</data></td><td>Latch alarm XA</td></tr>
     </tbody></table>
 
   <h2><span>6.1</span><span>State logic</span></h2>
   <div class="req" id="c6.1.1"><a class="num" href="#c6.1.1">6.1.1</a><p>The valve controls shall follow Figure 6-1 and Table 6-1.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <div class="req" id="c6.1.2"><a class="num" href="#c6.1.2">6.1.2</a><p>After any loss of power the controls shall restart in CLOSING, or in FAULT if alarm XA was latched.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <div class="req" id="c6.1.3"><a class="num" href="#c6.1.3">6.1.3</a><p>FAULT shall be cleared only at the valve. The control room shall have no remote reset.</p><span class="proof"><i class="m" title="Demonstration">D</i>SAT</span></div>
+  <div class="req" id="c6.1.4"><a class="num" href="#c6.1.4">6.1.4</a><p>Drift or switch failure shall raise a fault when ZSO is lost in OPEN, or ZSC in CLOSED, for <data data-k="lost">2.0 s</data>.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <h2><span>6.2</span><span>Travel times</span></h2>
   <div class="req" id="c6.2.1"><a class="num" href="#c6.2.1">6.2.1</a><p>Opening travel shall take <data data-k="topen">4.0 s to 8.0 s</data> with a supply of 5.5 bar to 8.0 bar.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
-  <div class="req" id="c6.2.2"><a class="num" href="#c6.2.2">6.2.2</a><p>Closing travel shall take the time in <a href="#c4.1.4">4.1.4</a>, whichever condition in T3 or T4 causes it.</p><span class="proof"><i class="m t" title="Test">T</i>SAT</span></div>
+  <div class="req" id="c6.2.2"><a class="num" href="#c6.2.2">6.2.2</a><p>Closing travel shall take the time in <a href="#c4.1.4">4.1.4</a>, whichever condition in T3 or T4 causes it.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <div class="req" id="c6.2.3"><a class="num" href="#c6.2.3">6.2.3</a><p>Travel alarms shall operate at <data data-k="aopen">12.0 s</data> opening and <data data-k="aclose">8.0 s</data> closing, each ±0.2 s.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <footer><strong>Illustrative fictional document. Not for engineering use.</strong><span data-page="13">Page 13 of 32</span></footer>
 </section>
@@ -353,27 +361,28 @@ svg { display: block; }
     <colgroup><col style="width:9mm"><col style="width:50mm"><col style="width:15mm"><col style="width:16mm"><col style="width:15mm"><col style="width:13mm"><col><col style="width:13mm"></colgroup>
     <thead><tr><th>Row</th><th>Quantity</th><th class="n">Min.</th><th class="n">Nominal</th><th class="n">Max.</th><th>Unit</th><th>Condition</th><th>Clause</th></tr></thead>
     <tbody>
-      <tr id="r1"><th>1</th><td>Nominal pressure</td><td class="n">–</td><td class="n">16</td><td class="n">–</td><td>bar</td><td>Body and flanges</td><td><a href="#c4.2.1">4.2.1</a></td></tr>
-      <tr id="r2"><th>2</th><td>Operating pressure</td><td class="n">2.0</td><td class="n">4.0</td><td class="n">6.2</td><td>bar</td><td>In the outlet main</td><td><a href="#c7.1.1">7.1.1</a></td></tr>
-      <tr id="r3"><th>3</th><td>Differential pressure at closure</td><td class="n">–</td><td class="n">–</td><td class="n">10</td><td>bar</td><td>Either side</td><td><a href="#c4.1.3">4.1.3</a></td></tr>
-      <tr id="r4"><th>4</th><td>Flow, valve open</td><td class="n">–</td><td class="n">110</td><td class="n">125</td><td>L/s</td><td>One filter</td><td><a href="#c4.1.1">4.1.1</a></td></tr>
-      <tr id="r5"><th>5</th><td>Flow coefficient K<sub>v</sub></td><td class="n">1 800</td><td class="n">–</td><td class="n">–</td><td>m³/h</td><td>Fully open</td><td><a href="#c7.1.1">7.1.1</a></td></tr>
-      <tr id="r6"><th>6</th><td>Pressure drop</td><td class="n">–</td><td class="n">–</td><td class="n">50</td><td>mbar</td><td>Fully open at 110 L/s</td><td><a href="#c7.1.1">7.1.1</a></td></tr>
-      <tr id="r7"><th>7</th><td>Water temperature</td><td class="n">1</td><td class="n">12</td><td class="n">25</td><td>°C</td><td>Filtered water</td><td><a href="#c4.2.3">4.2.3</a></td></tr>
-      <tr id="r8"><th>8</th><td>Seating torque</td><td class="n">–</td><td class="n">–</td><td class="n">210</td><td>N·m</td><td>Dry seat, 10 bar across disc</td><td><a href="#c4.3.2">4.3.2</a></td></tr>
-      <tr id="r9"><th>9</th><td>Closing travel time</td><td class="n">3.0</td><td class="n">4.0</td><td class="n">5.0</td><td>s</td><td>Air, power or command lost</td><td><a href="#c4.1.4">4.1.4</a></td></tr>
-      <tr id="r10"><th>10</th><td>Opening travel time</td><td class="n">4.0</td><td class="n">6.0</td><td class="n">8.0</td><td>s</td><td>Supply 5.5 bar to 8.0 bar</td><td><a href="#c6.2.1">6.2.1</a></td></tr>
-      <tr id="r11"><th>11</th><td>Closing travel alarm</td><td class="n">7.8</td><td class="n">8.0</td><td class="n">8.2</td><td>s</td><td>ZSC not made</td><td><a href="#c6.2.3">6.2.3</a></td></tr>
-      <tr id="r12"><th>12</th><td>Opening travel alarm</td><td class="n">11.8</td><td class="n">12.0</td><td class="n">12.2</td><td>s</td><td>ZSO not made</td><td><a href="#c6.2.3">6.2.3</a></td></tr>
-      <tr id="r13"><th>13</th><td>Air supply pressure</td><td class="n">5.5</td><td class="n">6.0</td><td class="n">8.0</td><td>bar</td><td>At the actuator inlet</td><td><a href="#c6.2.1">6.2.1</a></td></tr>
-      <tr id="r14"><th>14</th><td>Air ready to open</td><td class="n">5.0</td><td class="n">5.1</td><td class="n">5.2</td><td>bar</td><td>Pressure rising</td><td><a href="#c6.1.1">6.1.1</a></td></tr>
-      <tr id="r15"><th>15</th><td>Low air trip</td><td class="n">4.4</td><td class="n">4.5</td><td class="n">4.6</td><td>bar</td><td>Pressure falling</td><td><a href="#c6.1.1">6.1.1</a></td></tr>
-      <tr id="r16"><th>16</th><td>Spring torque, closed</td><td class="n">315</td><td class="n">–</td><td class="n">450</td><td>N·m</td><td>No air</td><td><a href="#c4.3.2">4.3.2</a></td></tr>
-      <tr id="r17"><th>17</th><td>Air torque, open</td><td class="n">315</td><td class="n">–</td><td class="n">–</td><td>N·m</td><td>5.0 bar at the inlet</td><td><a href="#c4.3.3">4.3.3</a></td></tr>
-      <tr id="r18"><th>18</th><td>Control supply</td><td class="n">21.6</td><td class="n">24.0</td><td class="n">26.4</td><td>V DC</td><td>Nominal ±10%</td><td><a href="#c4.1.2">4.1.2</a></td></tr>
-      <tr id="r19"><th>19</th><td>Coating thickness</td><td class="n">250</td><td class="n">–</td><td class="n">500</td><td>µm</td><td>Every point measured</td><td><a href="#c4.2.4">4.2.4</a></td></tr>
-      <tr id="r20"><th>20</th><td>Mass with actuator</td><td class="n">–</td><td class="n">44</td><td class="n">46</td><td>kg</td><td>Dry</td><td><a href="#c5.1.2">5.1.2</a></td></tr>
-      <tr id="r21"><th>21</th><td>Service life</td><td class="n">20 000</td><td class="n">–</td><td class="n">–</td><td>cycles</td><td>One opening and one closing</td><td><a href="#c7.2.6">7.2.6</a></td></tr>
+      <tr id="r1"><th><a class="cite" data-in="Table 7-1 row " href="#r1">1</a></th><td>Nominal pressure</td><td class="n">–</td><td class="n">16</td><td class="n">–</td><td>bar</td><td>Body and flanges</td><td><a href="#c4.2.1">4.2.1</a></td></tr>
+      <tr id="r2"><th><a class="cite" data-in="Table 7-1 row " href="#r2">2</a></th><td>Operating pressure</td><td class="n">2.0</td><td class="n">4.0</td><td class="n">6.2</td><td>bar</td><td>In the outlet main</td><td><a href="#c7.1.1">7.1.1</a></td></tr>
+      <tr id="r3"><th><a class="cite" data-in="Table 7-1 row " href="#r3">3</a></th><td>Differential pressure at closure</td><td class="n">–</td><td class="n">–</td><td class="n">10</td><td>bar</td><td>Either side</td><td><a href="#c4.1.3">4.1.3</a></td></tr>
+      <tr id="r4"><th><a class="cite" data-in="Table 7-1 row " href="#r4">4</a></th><td>Flow, valve open</td><td class="n">–</td><td class="n">110</td><td class="n">125</td><td>L/s</td><td>One filter</td><td><a href="#c4.1.1">4.1.1</a></td></tr>
+      <tr id="r5"><th><a class="cite" data-in="Table 7-1 row " href="#r5">5</a></th><td>Flow coefficient K<sub>v</sub></td><td class="n">1 800</td><td class="n">–</td><td class="n">–</td><td>m³/h</td><td>Fully open</td><td><a href="#c7.1.1">7.1.1</a></td></tr>
+      <tr id="r6"><th><a class="cite" data-in="Table 7-1 row " href="#r6">6</a></th><td>Pressure drop</td><td class="n">–</td><td class="n">–</td><td class="n">50</td><td>mbar</td><td>Fully open at 110 L/s</td><td><a href="#c7.1.1">7.1.1</a></td></tr>
+      <tr id="r7"><th><a class="cite" data-in="Table 7-1 row " href="#r7">7</a></th><td>Water temperature</td><td class="n">1</td><td class="n">12</td><td class="n">25</td><td>°C</td><td>Filtered water</td><td><a href="#c4.2.3">4.2.3</a></td></tr>
+      <tr id="r8"><th><a class="cite" data-in="Table 7-1 row " href="#r8">8</a></th><td>Seating torque</td><td class="n">–</td><td class="n">–</td><td class="n">210</td><td>N·m</td><td>Dry seat, 10 bar across disc</td><td><a href="#c4.3.2">4.3.2</a></td></tr>
+      <tr id="r9"><th><a class="cite" data-in="Table 7-1 row " href="#r9">9</a></th><td>Closing travel time</td><td class="n">3.0</td><td class="n">4.0</td><td class="n">5.0</td><td>s</td><td>Air, power or command lost</td><td><a href="#c4.1.4">4.1.4</a></td></tr>
+      <tr id="r10"><th><a class="cite" data-in="Table 7-1 row " href="#r10">10</a></th><td>Opening travel time</td><td class="n">4.0</td><td class="n">6.0</td><td class="n">8.0</td><td>s</td><td>Supply 5.5 bar to 8.0 bar</td><td><a href="#c6.2.1">6.2.1</a></td></tr>
+      <tr id="r11"><th><a class="cite" data-in="Table 7-1 row " href="#r11">11</a></th><td>Closing travel alarm</td><td class="n">7.8</td><td class="n">8.0</td><td class="n">8.2</td><td>s</td><td>ZSC not made</td><td><a href="#c6.2.3">6.2.3</a></td></tr>
+      <tr id="r12"><th><a class="cite" data-in="Table 7-1 row " href="#r12">12</a></th><td>Opening travel alarm</td><td class="n">11.8</td><td class="n">12.0</td><td class="n">12.2</td><td>s</td><td>ZSO not made</td><td><a href="#c6.2.3">6.2.3</a></td></tr>
+      <tr id="r13"><th><a class="cite" data-in="Table 7-1 row " href="#r13">13</a></th><td>Switch loss delay</td><td class="n">1.8</td><td class="n">2.0</td><td class="n">2.2</td><td>s</td><td>ZSO lost in OPEN, ZSC in CLOSED</td><td><a href="#c6.1.4">6.1.4</a></td></tr>
+      <tr id="r14"><th><a class="cite" data-in="Table 7-1 row " href="#r14">14</a></th><td>Air supply pressure</td><td class="n">5.5</td><td class="n">6.0</td><td class="n">8.0</td><td>bar</td><td>At the actuator inlet</td><td><a href="#c6.2.1">6.2.1</a></td></tr>
+      <tr id="r15"><th><a class="cite" data-in="Table 7-1 row " href="#r15">15</a></th><td>Air ready to open</td><td class="n">5.0</td><td class="n">5.1</td><td class="n">5.2</td><td>bar</td><td>Pressure rising</td><td><a href="#c6.1.1">6.1.1</a></td></tr>
+      <tr id="r16"><th><a class="cite" data-in="Table 7-1 row " href="#r16">16</a></th><td>Low air trip</td><td class="n">4.4</td><td class="n">4.5</td><td class="n">4.6</td><td>bar</td><td>Pressure falling</td><td><a href="#c6.1.1">6.1.1</a></td></tr>
+      <tr id="r17"><th><a class="cite" data-in="Table 7-1 row " href="#r17">17</a></th><td>Spring torque, closed</td><td class="n">315</td><td class="n">–</td><td class="n">450</td><td>N·m</td><td>No air</td><td><a href="#c4.3.2">4.3.2</a></td></tr>
+      <tr id="r18"><th><a class="cite" data-in="Table 7-1 row " href="#r18">18</a></th><td>Air torque, open</td><td class="n">315</td><td class="n">–</td><td class="n">–</td><td>N·m</td><td>5.0 bar at the inlet</td><td><a href="#c4.3.3">4.3.3</a></td></tr>
+      <tr id="r19"><th><a class="cite" data-in="Table 7-1 row " href="#r19">19</a></th><td>Control supply</td><td class="n">21.6</td><td class="n">24.0</td><td class="n">26.4</td><td>V DC</td><td>Nominal ±10%</td><td><a href="#c4.1.2">4.1.2</a></td></tr>
+      <tr id="r20"><th><a class="cite" data-in="Table 7-1 row " href="#r20">20</a></th><td>Coating thickness</td><td class="n">250</td><td class="n">–</td><td class="n">500</td><td>µm</td><td>Every point measured</td><td><a href="#c4.2.4">4.2.4</a></td></tr>
+      <tr id="r21"><th><a class="cite" data-in="Table 7-1 row " href="#r21">21</a></th><td>Mass with actuator</td><td class="n">–</td><td class="n">44</td><td class="n">46</td><td>kg</td><td>Dry</td><td><a href="#c5.1.2">5.1.2</a></td></tr>
+      <tr id="r22"><th><a class="cite" data-in="Table 7-1 row " href="#r22">22</a></th><td>Service life</td><td class="n">20 000</td><td class="n">–</td><td class="n">–</td><td>cycles</td><td>One opening and one closing</td><td><a href="#c7.2.6">7.2.6</a></td></tr>
     </tbody></table>
 
   <h2><span>7.1</span><span>Use of the table</span></h2>
@@ -383,7 +392,7 @@ svg { display: block; }
   <div class="req" id="c7.2.2"><a class="num" href="#c7.2.2">7.2.2</a><p>Seat: <data data-k="seatp">17.6 bar</data> from each side in turn for 2 min, leakage rate A to EN 12266-1. This is 1.1 × <data data-k="pn">PN 16</data>.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <div class="req" id="c7.2.3"><a class="num" href="#c7.2.3">7.2.3</a><p>Stroke: 10 consecutive cycles, every opening within row 10 and every closing within row 9.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
   <div class="req" id="c7.2.4"><a class="num" href="#c7.2.4">7.2.4</a><p>Fail closed: with <data data-k="dp">10 bar</data> across the disc, remove air, power and command in turn, three times each. The valve shall close within row 9 every time.</p><span class="proof"><i class="m t" title="Test">T</i>FAT</span></div>
-  <div class="req" id="c7.2.5"><a class="num" href="#c7.2.5">7.2.5</a><p>On site: close once from <data data-k="flow">110 L/s</data> on each filter and record travel time and peak outlet pressure.</p><span class="proof"><i class="m t" title="Test">T</i>SAT</span></div>
+  <div class="req" id="c7.2.5"><a class="num" href="#c7.2.5">7.2.5</a><p>On site: close each valve once from <data data-k="flow">110 L/s</data>. Travel shall be within row 9. Record the peak outlet pressure.</p><span class="proof"><i class="m t" title="Test">T</i>SAT</span></div>
   <div class="req" id="c7.2.6"><a class="num" href="#c7.2.6">7.2.6</a><p>Life: a type-test report shall show <data data-k="life">20 000 cycles</data> without a change of seat or spring.</p><span class="proof"><i class="m" title="Analysis">A</i>FAT</span></div>
   <footer><strong>Illustrative fictional document. Not for engineering use.</strong><span data-page="14">Page 14 of 32</span></footer>
 </section>
@@ -392,8 +401,8 @@ svg { display: block; }
 // Go to a clause, table row or transition, and copy a ready-made citation.
 const DOC = "FMW-SP-0417 Rev C", q = document.getElementById("q"), msg = document.getElementById("msg");
 const find = raw => {
-  const s = raw.trim().replace(/^(clause|§)\s*/i, "");
-  const row = s.match(/^(?:row|r)\s*(\d+)$/i), section = s.match(/^[4-7]$/), t = s.match(/^t\s*(\d)$/i);
+  const s = raw.trim().replace(/^(\/|clause|§)\s*/i, "");
+  const row = s.match(/^(?:row|r)\s*(\d+)$/i), section = s.match(/^[4-7]$/), t = s.match(/^t\s*(\d+)$/i);
   const id = row ? "r" + row[1] : section ? "s" + s : t ? "T" + t[1] : "c" + s;
   return document.getElementById(id) || (/^\d\.\d$/.test(s) && document.getElementById("c" + s + ".1"));
 };
@@ -405,10 +414,10 @@ document.querySelector(".bar").addEventListener("submit", e => {
   msg.textContent = `Page ${el.closest(".page").querySelector("[data-page]").dataset.page}.`;
   q.select();
 });
-addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); } });
+addEventListener("keydown", e => { if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); q.focus(); q.select(); } });
 document.addEventListener("click", async e => {
-  const a = e.target.closest(".num"); if (!a) return;
-  const cite = `${DOC}, ${a.textContent}`;
+  const a = e.target.closest(".num, .cite"); if (!a) return;
+  const cite = `${DOC}, ${a.dataset.in || ""}${a.textContent}`;
   try { await navigator.clipboard.writeText(cite); msg.textContent = `Copied: ${cite}`; }
   catch { msg.textContent = `Cite as: ${cite}`; }
 });

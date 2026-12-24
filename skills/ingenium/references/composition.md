@@ -30,8 +30,8 @@ Start with what the reader must notice, find or compare. Structure follows from 
 
 Check a cover as a thumbnail, a poster from across the room, and a slide from the back row. For fixed-size work, place the longest real text and look for collisions before refining the details.
 
-For a projector, assume washed-out blacks and weak contrast. Use body text of at least 28 px on a 1920 px slide, flat areas over thin lines, and strong differences in lightness.
+For a projector, assume washed-out blacks and weak contrast. On a 1920 px slide, keep body text around 36 px or more and notes no smaller than 28 px. Use flat areas over thin lines, and strong differences in lightness.
 
-For print from HTML, set the real size with `@page { size: 420mm 594mm; margin: 0 }`, use millimeters or points, add `print-color-adjust: exact` where backgrounds matter, and open the PDF to check page count and page breaks. Keep text about 5 mm or more from a trimmed edge and extend color about 3 mm past it when a printer asks for bleed. Around 9–11 pt suits text held in the hand. For a poster, estimate the smallest important text at about 1 cm of letter height for every 3–4 m of reading distance.
+For print from HTML, set the real size with `@page { size: 420mm 594mm; margin: 0 }`, use millimeters or points, add `print-color-adjust: exact` where backgrounds matter, and open the PDF to check page count and page breaks. Keep text about 5 mm or more from a trimmed edge and extend color about 3 mm past it when a printer asks for bleed. Around 9–11 pt suits text held in the hand. For a poster, allow at least 1 cm of letter height for every 3 m of reading distance. That is a floor, so go well above it for anything people read while walking.
 
 For a worked grid with editable guides, see the [Listening Garden generator](https://github.com/ajhcs/Ingenium/blob/main/examples/composition/listening-garden.mjs).

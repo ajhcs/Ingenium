@@ -279,6 +279,7 @@ const loops = [
 let ctx, node, master, wet, ready, queue = [], running = false, motor = 1, dir = 1, chosen = 0, voice = "bell", heard = { at: 0, rate: 0 }, halt;
 const post = (m, transfer) => node ? node.port.postMessage(m, transfer || []) : queue.push(m);
 
+const isBlank = l => !l.peaks.some(v => v > .01);
 function peaksOf(data) {
   const p = new Float32Array(1410);
   for (let i = 0; i < data.length; i++) { const b = i / 441 | 0, v = Math.abs(data[i]); if (v > p[b]) p[b] = v; }
@@ -328,6 +329,8 @@ function hear(r) {
   heard = { at: performance.now(), rate: r.rate };
   r.pos.forEach((p, i) => { loops[i].pos = p; loops[i].meter = r.meter[i]; });
   for (let k = 0; k < r.marks.length; k += 3) loops[r.marks[k]].peaks[r.marks[k + 1]] = r.marks[k + 2];
+  // Recording fills a blank tape and wear can empty one; either changes the labels and the repeat time.
+  if (r.marks.length && loops.some(l => l.blank !== isBlank(l))) ui();
 }
 
 async function start() {
@@ -497,7 +500,7 @@ function ui() {
   document.body.classList.toggle("running", running);
   $("go").textContent = running ? "Stop" : "Start";
   loops.forEach((o, i) => {
-    const peg = $("peg" + i), tag = $("tag" + i), blank = !o.peaks.some(v => v > .01), below = o.y > cy;
+    const peg = $("peg" + i), tag = $("tag" + i), blank = o.blank = isBlank(o), below = o.y > cy;
     peg.style.left = o.x + "px"; peg.style.top = o.y + "px";
     peg.classList.toggle("on", i === chosen); peg.classList.toggle("live", o.rec);
     const side = Math.round((o.x - cx) / (W / 2) * 100), pan = Math.max(-1, Math.min(1, (o.x - cx) / (cx - pad().x)));
@@ -516,7 +519,7 @@ function ui() {
   $("back").setAttribute("aria-pressed", dir < 0);
   $("wheel").setAttribute("aria-valuenow", Math.round(motor * dir * 100)); $("wheel").setAttribute("aria-valuetext", `${Math.round(motor * 100)} percent${dir < 0 ? ", backwards" : ""}`);
   // how long until the whole pattern comes round again
-  const on = loops.filter(o => !o.mute && o.peaks.some(v => v > .01)).map(o => Math.round(o.s * 10));
+  const on = loops.filter(o => !o.mute && !o.blank).map(o => Math.round(o.s * 10));
   const words = ["", "", "Two", "Three", "Four"];
   $("rep-a").textContent = on.length > 1 ? `${words[on.length]} loops, repeating every` : on.length ? "One loop, repeating every" : "Nothing on the tape";
   $("rep-b").textContent = on.length ? spell(on.reduce((a, b) => a * b / gcd(a, b)) / 10 / motor) : "Record or add a phrase";

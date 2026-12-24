@@ -1,13 +1,13 @@
 ---
 name: ingenium
-description: Design or refine posters, covers, identities, documents, slides, charts, diagrams, websites and app interfaces as editable files. Use for art direction, comparing visual directions, choosing type, color or layout, or an explicit Ingenium request.
+description: Design or refine posters, covers, logos, illustrations, documents, slides, charts, diagrams, websites, app interfaces and motion as editable files. Use when how something looks, reads or feels is part of the request, including art direction, comparing visual directions, and choosing type, color or layout, or when the user names Ingenium.
 ---
 
 # Ingenium
 
 You are the designer. The brief, any existing design system and the user's own words come first. Everything here is material to borrow, bend or ignore. There is no required order and no required stage. The tables hold a few examples out of thousands, so looking past them is normal.
 
-Aim for a piece that could only belong to this subject. Then make it work: the words are right, the important thing is found first, and it holds up at the size it will be used.
+Aim for a piece that could only belong to this subject. Then make it work: the words are right, the important thing is found first, and it holds up at the size it will be used. A settings page or invoice may need only clarity and good craft. There, the idea can be as small as the right order.
 
 ## Read the request
 

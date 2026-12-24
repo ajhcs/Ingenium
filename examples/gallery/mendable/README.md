@@ -7,7 +7,7 @@
 **Worth borrowing**
 
 - Solway ExtraBold for display, 108 px at 1440, tracking −0.045em. Karla 500 for text, 17/25.5.
-- Wall `#BFD6C3`, dado `#12483C`, ink `#12332B`, white ticket. Yellow `#FFC62E` only marks what is selected.
+- Wall `#BFD6C3`, dado `#12483C`, ink `#12332B`, white ticket. Yellow `#FFC62E` is kept for the current selection and the flex that joins it to the answer.
 - The selected object gets 1.45 times the width of the others.
 - Plain verdicts backed by a count: "Maybe. We mended 11 of the last 21."
 - "Best day" depends on which repairer is in.

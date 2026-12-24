@@ -9,7 +9,7 @@
 - Grenze throughout, for its blade-like cuts: 700 at 42–66 px, leading 0.96; body 20/28.
 - Sky `#abd0e6`, soot `#221b1a`, and brick `#8f2410` for the selected year only.
 - Rows 35 px apart on desktop and 29 on a phone. Wings are 50 and 31 px deep, so neighbouring birds nest into each other.
-- A lost year stays blank with its reason. A year with only an arrival gets a broken wingtip. Neither enters the averages.
+- A faint line ties each label to its wingtip. A lost year gets a taller blank row with its reason. A year with only an arrival gets a broken wingtip. Neither enters the averages.
 - The chart is drawn from the HTML table, so the two always agree.
 - The selected year stays in view as the chart scrolls. Tap, hover, arrow keys, Home, End, Page Up and Page Down all work.
 
@@ -19,4 +19,4 @@
 
 **Open** `index.html` in a browser. Without JavaScript the text and table remain, but the chart does not. Screen reader output has not been tested with a real screen reader.
 
-Font: Grenze, SIL Open Font License, subset to Latin.
+Font: [Grenze](https://github.com/Omnibus-Type/Grenze), from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/grenze), SIL Open Font License, subset to Latin.

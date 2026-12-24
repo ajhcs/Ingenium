@@ -22,21 +22,21 @@ All organizations and data are fictional.
 
 **Brief.** Help a neighbor learn whether a broken lamp or radio can be fixed, the likely cost and when to come in.
 **From the subject.** At a repair counter you point at the broken part. Here four objects stand on a shelf and you point to the fault. A yellow flex runs from it to a ticket with the answer.
-**Choices.** Two-tone workshop paint, `#BFD6C3` over `#12483C`, separates question from answer. Yellow `#FFC62E` marks only what is selected. Solway ExtraBold at 108 px with Karla. Verdicts are plain and come with a count: "Maybe. We mended 11 of the last 21."
+**Choices.** Two-tone workshop paint, `#BFD6C3` over `#12483C`, separates question from answer. Yellow `#FFC62E` is kept for the current selection and the flex that joins it to the answer. Solway ExtraBold at 108 px with Karla. Verdicts are plain and come with a count: "Maybe. We mended 11 of the last 21."
 **Wrong when** there are hundreds of product types or no typical prices to publish.
 
 ## Instrument: [Drift Loop](https://github.com/ajhcs/Ingenium/tree/main/examples/gallery/drift-loop)
 
 **Brief.** A browser instrument that plays tape loops of different lengths against each other.
 **From the subject.** Real tape loops ran around a room. Every belt moves at the same speed around one wheel, so a longer belt takes longer to return. The waveform is printed on the moving tape.
-**Choices.** Dragging a peg changes length or pan, so the control and the picture are the same thing. The wheel is about 360 px across and is the only shaded object. Pink `#F2A9B4` with oxide `#2E1410`. Anybody at width 150 for the title and 100 for controls.
+**Choices.** Dragging a peg changes length or pan, so the control and the picture are the same thing. The wheel is about 360 px across, and its metal disc is the only part with a finish. Pink `#F2A9B4` with oxide `#2E1410`. Anybody at width 150 for the title and 100 for controls.
 **Wrong when** the work needs precise editing or many tracks.
 
 ## Slide deck: [Quiet Hours](https://github.com/ajhcs/Ingenium/tree/main/examples/gallery/quiet-hours)
 
 **Brief.** Persuade a city council to change its night delivery rules, on a poor projector.
 **From the subject.** The argument is about one moment, 06:00. Slides about time run from 22:00 to 08:00 at the same scale, so that moment stays in one place until the last slide moves it to 07:30.
-**Choices.** Large flat areas of night blue `#BFCBEE` and day yellow `#FFC21A` that survive weak projection. Overpass 900, a relative of highway lettering, at 78–172 px. Density swings from a single number to a full cost table. An uncertainty panel sits beside the costs.
+**Choices.** Large flat areas of night blue `#BFCBEE` and day yellow `#FFC21A` that survive weak projection. Overpass 900, a relative of highway lettering, at 54–284 px. Density swings from a single number to a full cost table. An uncertainty panel sits beside the costs.
 **Wrong when** the talk has no shared scale.
 
 ## Technical document: [Valve specification](https://github.com/ajhcs/Ingenium/tree/main/examples/gallery/valve-spec)

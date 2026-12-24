@@ -29,7 +29,9 @@ body { font-family: ABeeZee, "Comic Neue", sans-serif; touch-action: none; user-
 #back { left: max(3vw, env(safe-area-inset-left)); width: clamp(60px, 7vmin, 88px); }
 .sign:active { transform: translateY(3px); }
 .sign:focus { outline: none; }
-.sign:focus-visible .rim { stroke: #fff; stroke-width: 9; }
+.sign svg { overflow: visible; }
+.ring { opacity: 0; }                              /* white outside, ink inside, so one of them shows on any sky */
+.sign:focus-visible .ring { opacity: 1; }
 .sign[hidden] { display: none; }
 @media (orientation: landscape) { .ticket { white-space: nowrap; } .wide-off { display: none; } }
 @media (orientation: portrait) {
@@ -223,7 +225,7 @@ scene.innerHTML = `<defs><clipPath id="glass">${Object.values(seats).map(x => bo
     ${who.map(([n]) => `<g id="out-${n}">${bodies[n]()}</g>`).join("")}</g>`;
 const el = Object.fromEntries([...scene.querySelectorAll("[id]")].map(e => [e.id, e]));
 const wheels = [...scene.querySelectorAll(".wheel")];
-const signSVG = d => `<svg viewBox="0 0 120 150">${line("M60 100V146", "#fff1cf", 11)}<circle class="rim" cx="60" cy="58" r="52" fill="${LAMP}" stroke="#fff1cf" stroke-width="6"/>${line(d, INK, 12)}</svg>`;
+const signSVG = d => `<svg viewBox="0 0 120 150">${line("M60 100V146", "#fff1cf", 11)}<g class="ring" fill="none"><circle cx="60" cy="58" r="68" stroke="#fff" stroke-width="9"/><circle cx="60" cy="58" r="60" stroke="${INK}" stroke-width="9"/></g><circle class="rim" cx="60" cy="58" r="52" fill="${LAMP}" stroke="#fff1cf" stroke-width="6"/>${line(d, INK, 12)}</svg>`;
 const ARROW = "M34 58H84M64 36L86 58L64 80", AGAIN = "M82 40A30 30 0 1 0 89 66M86 22V42H65";
 back.innerHTML = signSVG("M86 58H36M56 36L34 58L56 80");
 

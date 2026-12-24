@@ -26,7 +26,7 @@ class GuidanceBundleTest(unittest.TestCase):
             with zipfile.ZipFile(archive) as source:
                 names = source.namelist()
                 self.assertTrue(all(name.startswith("ingenium/") for name in names))
-                notices = ("LICENSE",)
+                notices = ("LICENSE", "LICENSE-UI-UX-PRO-MAX")
                 allowed_notices = {"ingenium/" + name for name in notices}
                 self.assertTrue(allowed_notices.issubset(names))
                 editable_examples = {"ingenium/assets/responsive-starter.html",

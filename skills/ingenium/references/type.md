@@ -16,7 +16,8 @@ The subject may already point to a face: its signage, its printed matter, its er
 | Technical, document-heavy | IBM Plex Sans, Condensed for tables, Mono for codes | Body 15/23, table 13/18, codes at 0.94em | Warmth or luxury is the point |
 | Civic and plain-spoken | Public Sans 400/700 | Body 18/28, headings 28–48 px at 700 | The piece needs a distinct personality |
 | Dense interface | Inter or Instrument Sans with tabular figures | 13/18 for tables, 14/20 for controls, 20–28 px for key values | It is a poster. Go find a face with a point of view. |
-| Early readers | Andika or Atkinson Hyperlegible Next | 24–32 px, leading 1.5, about 30–45 characters per line | Adults are the main readers |
+| Early readers | Andika or ABeeZee | 24–32 px, leading 1.4–1.5, about 30–45 characters per line | Adults are the main readers |
+| Low vision, or characters that must not be confused | Atkinson Hyperlegible Next, with its Mono for codes | Body 18–20 px, leading 1.5, weights 400 and 700 | You need a face with strong period or cultural character |
 | Editorial contrast | Bodoni Moda at large sizes only, with Instrument Sans | Title 96–180 px, leading 0.9. Keep below-40 px text in the sans. | Rendering is small, low-resolution or reversed. Hairlines vanish. |
 | Many scripts | Noto Sans or Noto Serif for the required scripts | Match apparent size by eye across scripts. Allow more leading for Arabic, Devanagari and Thai. | The project already has a multilingual face |
 

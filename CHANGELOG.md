@@ -10,7 +10,7 @@ The skill now gives models design knowledge and leaves the choices to them.
 - Add eight gallery pieces in work the project lacked: an operations screen, a children's reading app, a shop website, a musical instrument, a slide deck, a technical specification, a data story and a bilingual poster. Each explains its choices and when they would be wrong.
 - Reduce the skill from 44 references to 12. The helper manuals, study methods and record formats moved to `docs/helpers/`. The helpers themselves are unchanged.
 
-The chart, form and "look elsewhere when" guidance was informed by a review of [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill). The wording and examples here are our own. See the [review](docs/ui-ux-pro-max-review.md).
+The table of interface failures adapts rows from [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, notice included). Its habit of saying when not to use something shaped the type, color, layout and chart pages. See the [review](docs/ui-ux-pro-max-review.md).
 
 Replace the complete guidance folder and open a fresh session. Links to old files under `skills/ingenium/references/` may need updating to `docs/helpers/`.
 

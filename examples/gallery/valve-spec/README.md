@@ -16,6 +16,6 @@ Pages 11 to 14 of a specification for a spring-return isolation valve at a water
 
 **Other directions.** A field card per valve, folded to pocket size. Or a drawing-led sheet with clauses keyed to the parts they govern.
 
-**Open it.** Open `index.html`. Press `/` and type `4.3.2`, `T6` or `row 9`. Click a clause number to copy its citation. Print on A4 at 100% with background graphics on.
+**Open it.** Open `index.html`. Press `/` and type `4.3.2`, `T6` or `row 9`. Click a clause, table row or transition number to copy its citation. Print on A4 at 100% with background graphics on.
 
 **Limits.** Values are typed into the HTML, so edit every occurrence; repeated ones in clauses share a `data-k` name. The drawing is schematic, no engineer has reviewed it, and the cited standards were not checked against their text. Phones show the A4 page shrunk.
