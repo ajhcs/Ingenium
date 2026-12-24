@@ -37,4 +37,10 @@ Our inference is that reach matters most: installers for about 25 assistants, do
 - The [gallery](../examples/gallery/README.md) covers kinds of work the generator handled worst.
 - The main skill has no required search, stage or checklist.
 
+## Did it make the designs better?
+
+We can't show that it did. We gave alpha.5 and a draft of alpha.6 the same two briefs, run by Claude Opus 5.6 and GPT-6.3 Astra. One reviewer compared the results without knowing which was which, and found no measurable improvement. The model mattered more than the version of the skill.
+
+We then rewrote the advice about first ideas and ran Astra again on both briefs, plus a new one with each version. Without a blind review, we saw the same habit: Astra still opened with a picture of the topic, even though the skill names it. These are small samples. What alpha.6 clearly changes is how much a model must read and how many steps it is told to follow.
+
 UI UX Pro Max is MIT licensed, copyright 2024 Next Level Builder. The skill ships its [notice](../skills/ingenium/LICENSE-UI-UX-PRO-MAX) because of the adapted interface table. No upstream code, palettes, font tables or artwork are included.

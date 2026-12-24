@@ -17,7 +17,13 @@ Aim for a piece that could only belong to this subject. Then make it work: the w
 
 ## Before you settle
 
-Look at the first idea and ask whether it came from the subject or from habit. [Art direction](references/art-direction.md) lists the looks that models currently reach for by default. Any of them can be right. Choose it for a reason you could say aloud.
+The first idea is often a picture of the topic: wheat for a bakery, a cup for a café, a skyline for a city guide. Everyone else will have it too. A stronger idea usually comes from a relationship in the subject, something that rises, runs out, overlaps, repeats or gets in the way. Let that shape the layout or the way it works.
+
+- A harbor officer needs to know which ships clear a sandbar. The bar rises with the falling tide while each hull hangs at its true depth, so a bad booking shows as a keel in the sand.
+- A city debates when trucks may start. One hour stays in the same place on every slide until the last one moves it.
+- A repair shop's visitors know what's broken but not what it costs. They point at the fault, and a wire runs from it to the answer.
+
+[Examples](references/examples.md) has these and five more, with their exact choices. [Art direction](references/art-direction.md) lists the looks models currently reach for by default. Any of them can be right when you have a reason you could say aloud.
 
 Spend boldness where it counts. One strong idea carried through type, color, layout and detail beats five effects.
 

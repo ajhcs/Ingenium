@@ -23,6 +23,8 @@ Models converge on a few looks when a brief is open. As of December 2026, common
 - small spaced capitals above every heading, monospaced captions, 01/02/03 labels on things that have no order
 - pill buttons, hairline rules everywhere, a colored bar down the left edge of a card
 - faint grid, grain or gradient blobs added for atmosphere
+- a handsome flat illustration of the topic, often a landscape with a low sun, beside a serif headline
+- a dashboard made of equal gauges or illustrated containers, colored status pills and two cards of lists
 
 None of these is wrong. The trouble is arriving at one without deciding to. Avoiding one by switching to the next is the same habit. Go back to the subject.
 
@@ -36,7 +38,7 @@ These describe where each kind of work often goes flat, and a few different ways
 | Book or report cover | A stock metaphor sits above a centered title | Let title and image interfere. Use a system that could extend to a series. Show one precise object. |
 | Identity | A logo on mockups, with no behavior | Define a rule that generates many forms: a cut, a spacing system, a way of cropping. |
 | Product or campaign site | The product could be swapped and nothing would change | Show the real thing working. Let the page behave like the product. Lead with an argument, an object or a tool. |
-| Dashboard or operations screen | Equal cards give every number the same importance | Lead with what needs action. Use position and size for urgency. Keep normal states quiet. |
+| Dashboard or operations screen | Equal cards give every number the same importance | Open with the sentence the person needs, such as what runs short and when. Put the problem and its possible fixes on the same axis. Keep normal states quiet. |
 | Instrument or creative tool | Generic knobs on a dark panel | Make the signal visible. Group controls by what they do to it. Give the main control real physical scale. |
 | Children's reading | Primary colors, bubbles and decoration competing with words | Large calm text, one clear action, pictures that carry the story. |
 | Slides | Every slide is a title with bullets | One claim per slide. Vary density on purpose. Let one image or number fill the frame. |

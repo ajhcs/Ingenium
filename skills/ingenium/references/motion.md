@@ -29,4 +29,6 @@ Watch it at real speed, then look at frames between the main poses for drift, co
 
 ## Sound
 
+If the subject is sound, let people hear some. Without recordings, a short synthesized stand-in works, labeled as one in the piece. A waveform that can't be played is a letdown.
+
 Stay silent until the person starts something, and keep an obvious stop on screen. Fade over a few milliseconds so starts and stops don't click. Keep levels even between sounds and leave headroom when they overlap. Pair any meaning carried by sound with something visible. Listen to it. Meters can't tell you whether it's pleasant.

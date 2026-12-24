@@ -12,6 +12,8 @@ The skill now gives models design knowledge and leaves the choices to them.
 
 The table of interface failures adapts rows from [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, notice included). Its habit of saying when not to use something shaped the type, color, layout and chart pages. See the [review](docs/ui-ux-pro-max-review.md).
 
+A small before-and-after test found no measurable improvement in the designs themselves. The review page has the details.
+
 Replace the complete guidance folder and open a fresh session. Links to old files under `skills/ingenium/references/` may need updating to `docs/helpers/`.
 
 ## 0.2.0-alpha.5 — prerelease
