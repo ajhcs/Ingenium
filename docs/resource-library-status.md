@@ -1,6 +1,6 @@
 # Resource-library status
 
-These are bounded implemented subsets; see [actual commands and interfaces](../skills/ingenium/references/resource-libraries.md). Full-design/template libraries are excluded. Local byte hashes, registry consistency, source rights, rendered behavior and user acceptance remain separate evidence.
+These are bounded implemented subsets; see [actual commands and interfaces](helpers/resource-libraries.md). Full-design/template libraries are excluded. Local byte hashes, registry consistency, source rights, rendered behavior and user acceptance remain separate evidence.
 
 | Category | Implemented and observed | Limits |
 | --- | --- | --- |

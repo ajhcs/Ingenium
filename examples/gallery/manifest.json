@@ -1,0 +1,13 @@
+{
+  "schema": "ingenium-gallery/1",
+  "pieces": [
+    {"id": "harbor-watch", "title": "Harbor Watch", "kind": "Operations screen"},
+    {"id": "one-more-page", "title": "One More Page", "kind": "Children's reading app"},
+    {"id": "mendable", "title": "Mendable", "kind": "Independent shop website"},
+    {"id": "drift-loop", "title": "Drift Loop", "kind": "Musical instrument"},
+    {"id": "quiet-hours", "title": "Quiet Hours", "kind": "Slide deck"},
+    {"id": "valve-spec", "title": "Isolation valve specification", "kind": "Technical document"},
+    {"id": "late-swifts", "title": "Late Swifts", "kind": "Data story"},
+    {"id": "two-tides", "title": "Two Tides", "kind": "Bilingual poster"}
+  ]
+}

@@ -1,36 +1,44 @@
 ---
 name: ingenium
-description: Design or refine editable graphics, documents and interfaces. Use for art direction, visual comparisons, design resource selection and explicit Ingenium requests.
+description: Design or refine posters, covers, identities, documents, slides, charts, diagrams, websites and app interfaces as editable files. Use for art direction, comparing visual directions, choosing type, color or layout, or an explicit Ingenium request.
 ---
 
 # Ingenium
 
-Use the brief, existing work and audience to decide what to make. Respect any limits on references. Make reversible choices where the brief leaves room. A request for a design calls for the artifact. A question, resource lookup or narrow edit can stand on its own. Keep internal notes out of audience-facing work.
+You are the designer. The brief, any existing design system and the user's own words come first. Everything here is material to borrow, bend or ignore. There is no required order and no required stage. The tables hold a few examples out of thousands, so looking past them is normal.
 
-## Who makes the choice?
+Aim for a piece that could only belong to this subject. Then make it work: the words are right, the important thing is found first, and it holds up at the size it will be used.
 
-- **The user has decided.** Make the requested edit. Preserve wording, quantities, units, thresholds and relationships outside its scope. Keep settled decisions unless the user reopens them. A preference between two samples applies to that comparison.
-- **The user wants to explore.** Make the difference visible with their content. To test a color, show it in the same role on the same design. To compare directions, vary what leads or how the audience uses the piece. Leave the choice open.
-- **You have art direction.** Let something specific to the subject shape the result. A dependency might determine reading order, or a missing part might occupy visible space. In a handoff, explain what the choice improves and when any material compromise matters.
+## Read the request
 
-Keep observations, interpretations and user decisions distinct. Avoid invented taste scores. If feedback conflicts with the evidence, check the source or try the change in context. Correct mistakes and explain any remaining disagreement. In longer studies, flag discoveries that could change the direction while the user can still weigh in.
+- **They asked for a specific change.** Make it and leave the rest alone, including wording, numbers, units and relationships.
+- **They want to explore.** Show real alternatives using their content. Make the options differ in idea, such as what leads or how the reader moves through it. A palette swap is a variation. Let them choose.
+- **They left it to you.** Commit to a direction and take it all the way. Restraint is a fine choice when the subject calls for it. A plain first draft is not the same thing. Ask only when a wrong guess would waste the work.
 
-## Delivery
+## Before you settle
 
-Keep originals, editable revisions and requested exports separate. Before listing a file, verify that this run produced a nonempty result at that exact path and that it opens or parses. Check each export independently.
+Look at the first idea and ask whether it came from the subject or from habit. [Art direction](references/art-direction.md) lists the looks that models currently reach for by default. Any of them can be right. Choose it for a reason you could say aloud.
 
-Inspect the result at its intended size against the brief and any supplied reference. Exercise affected interactions, including recovery where relevant. A screenshot cannot establish that a control works. Repair defects and recheck the affected states.
+Spend boldness where it counts. One strong idea carried through type, color, layout and detail beats five effects.
 
-If a tool fails, try another way to produce the same result within scope. Ask before substituting a different deliverable. Finish independent work and identify what remains blocked or unverified. Report only checks actually performed. Automated checks cannot establish taste, acceptance, full accessibility or engineering adequacy.
+## Finish
 
-## Task references
+Look at the rendered piece at its real size and fix what you see. If it has controls, use them. If it moves, watch the frames in between. Deliver an editable source with any export the user asked for, and keep their original intact. In the handoff, say what the main choice was and name anything you couldn't check. Leave process notes out of the piece itself.
 
-Consult only what helps with the current decision. When worked examples are withheld, use [composition concepts](references/composition-concepts.md) directly and skip the worked guides, templates and starter assets.
+## Material to draw on
 
-- **Direction** — [Art direction](references/art-direction.md) and [measured composition](references/composition.md) include worked examples. See also [design evidence](references/design-evidence.md) and [design studies](references/design-methods.md).
-- **Meaning** — [Diagram choices](references/diagram-meaning.md), [engineering and physical constraints](references/domains.md), [themes and localization](references/presentation-context.md).
-- **Interfaces** — [Connected wireframes and state changes](references/interaction-sketches.md), [responsive layout, enlarged text and keyboard use](references/responsive-web.md).
-- **Assets** — [Find a specific resource](references/task-resources.md) or [choose a library](references/resource-libraries.md). Keep source notices with selections.
-- **Production** — [Motion, media and conversions](references/delivery-context.md), [SVG export](references/svg.md), [font creation and vector operations](references/fonts.md), [layout and browser checks](references/checks.md).
+Open a page when it would help with a decision in front of you.
 
-The guidance works on its own. [Local helpers](references/capabilities.md) and [decision records](references/record-contract.md) are optional. See [release identity](RELEASE.md) for bundle details.
+| Page | What's in it |
+| --- | --- |
+| [Art direction](references/art-direction.md) | Finding an idea in the subject, current default looks, notes by kind of work |
+| [Examples](references/examples.md) | Finished pieces with the exact choices behind them, and when each approach would be wrong |
+| [Type](references/type.md) | Pairings with sizes and spacing, and when to avoid each |
+| [Color](references/color.md) | Complete palettes by role, with measured contrast |
+| [Composition](references/composition.md) | Layout structures with proportions, plus fixes for common faults |
+| [Interfaces](references/interfaces.md) | States, forms, dense screens, language and theme changes |
+| [Responsive pages](references/responsive-web.md) | Reflow problems and the CSS that fixes them |
+| [Charts](references/charts.md) and [diagrams](references/diagram-meaning.md) | Picking a form that answers the reader's question |
+| [Illustration](references/illustration.md) | Drawing objects, characters and scenes in vector |
+| [Motion and sound](references/motion.md) | Timing, easing, interruption, physical movement and audio |
+| [Optional tools](references/tools.md) | Local helpers for assets, export and inspection. Nothing here depends on them. |

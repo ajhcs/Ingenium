@@ -62,19 +62,19 @@ For inspection, substitute the supplied `inspection-tools` archive and run `inge
 
 ### Optional renderer
 
-Sharp supports a bounded static SVG-to-PNG export. A copied plugin may have no Node dependencies. You can explicitly install the renderer into a separate user-owned directory and pass `--renderer-dir` to both discovery and export; follow the exact [renderer setup](../skills/ingenium/references/renderer-setup.md). Discovery never installs tools. A missing renderer leaves prose, records and editable source work available.
+Sharp supports a bounded static SVG-to-PNG export. A copied plugin may have no Node dependencies. You can explicitly install the renderer into a separate user-owned directory and pass `--renderer-dir` to both discovery and export; follow the exact [renderer setup](helpers/renderer-setup.md). Discovery never installs tools. A missing renderer leaves prose, records and editable source work available.
 
 ## Resources without a template
 
 Start with the organizing idea. Then select only the resources that help it. Ingenium includes compact provider discovery and selected fonts, SVG packs, shapes, palettes, textures and atomic UI parts. Catalog browsing does not itself download assets. Source catalog totals and selected usable coverage are different things.
 
-Use the [resource route guide](../skills/ingenium/references/resource-libraries.md), then read the route you need. Optional user-local downloads require explicit selection and preserve available notices and provenance. Full-design and template libraries are excluded. Missing tooling or denied acquisition is reported as such; it should not become a claim that an asset was delivered.
+Use the [resource route guide](helpers/resource-libraries.md), then read the route you need. Optional user-local downloads require explicit selection and preserve available notices and provenance. Full-design and template libraries are excluded. Missing tooling or denied acquisition is reported as such; it should not become a claim that an asset was delivered.
 
 ## Records and checks
 
-The [record format](../skills/ingenium/references/record-contract.md) distinguishes evidence, tentative interpretations, scoped decisions and artifacts. A selected decision requires an explicit reopen declaration before a revision changes it. The optional `check` command validates the record contract; it does not judge taste or confirm the existence of planned artifacts.
+The [record format](helpers/record-contract.md) distinguishes evidence, tentative interpretations, scoped decisions and artifacts. A selected decision requires an explicit reopen declaration before a revision changes it. The optional `check` command validates the record contract; it does not judge taste or confirm the existence of planned artifacts.
 
-[Scoped checks](../skills/ingenium/references/checks.md) cover supported layout construction, solid-pair contrast and optional owned-local browser review. Reports retain the named profile/state and statuses such as not-run or review-needed. A passing check is bounded evidence, not accessibility certification, complete semantics, engineering adequacy or user acceptance. Formal engineering models retain their own authority and semantic tools.
+[Scoped checks](helpers/checks.md) cover supported layout construction, solid-pair contrast and optional owned-local browser review. Reports retain the named profile/state and statuses such as not-run or review-needed. A passing check is bounded evidence, not accessibility certification, complete semantics, engineering adequacy or user acceptance. Formal engineering models retain their own authority and semantic tools.
 
 ## Delivery checklist
 

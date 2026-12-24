@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late swifts: thirty summers over Harrowmere</title>
+<meta name="description" content="A volunteer record of when swifts arrive in and leave a fictional town, 1996 to 2025. Sample data.">
+<style>
+@font-face {
+  font-family: Grenze;
+  src: url(fonts/Grenze-subset.woff2) format("woff2");
+  font-weight: 100 900;
+}
+:root {
+  --sky: #abd0e6;
+  --sky-light: #d3e7f1;
+  --soot: #221b1a;
+  --brick: #8f2410;
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { margin: 0; background: var(--sky); color: var(--soot); font: 400 1.25rem/1.42 Grenze, Georgia, serif }
+h1, h2, p { margin: 0 }
+h1 { font-weight: 700; font-size: clamp(2.6rem, 1.9rem + 2.6vw, 4.1rem); line-height: .96; letter-spacing: -.012em; text-wrap: balance }
+h2 { font-weight: 700; font-size: 1.9rem; line-height: 1.05 }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+:focus-visible { outline: 3px solid var(--soot); outline-offset: 3px }
+
+.story { max-width: 90rem; margin: 0 auto; padding: 1.5rem 1rem 0 }
+.side { display: contents }
+.lede p { margin-top: 1rem; max-width: 34em }
+.lede .sample { font-weight: 600 }
+.lede button { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em }
+.lede button:hover { color: var(--brick) }
+
+/* The selected year. On a phone it stays in view while the chart scrolls. */
+.readout {
+  position: sticky; top: 0; z-index: 2; background: var(--sky);
+  margin: 1.5rem -1rem 0; padding: .5rem 1rem;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: .75rem;
+}
+.readout strong { font-weight: 700; font-size: 1.7rem; line-height: 1; color: var(--brick) }
+.readout p { line-height: 1.2; min-height: 4.1rem }
+.readout span { display: block }
+.step { display: flex; gap: .5rem }
+.step button { width: 2.9rem; height: 2.9rem; border: 2px solid var(--soot); border-radius: 50%; display: grid; place-items: center }
+.step button:hover { background: var(--soot); color: var(--sky) }
+.step svg { width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.5 }
+
+.chart { position: relative; margin-top: .25rem; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.chart svg { display: block; width: 100%; overflow: visible }
+.chart text { font-size: 1rem; fill: var(--soot); font-feature-settings: "lnum", "tnum" }
+.month { stroke: var(--sky-light); stroke-width: 2 }
+.mean { stroke: var(--soot); stroke-width: 1.5; stroke-dasharray: 2 4 }
+.bird { fill: var(--soot) }
+.stub { fill: none; stroke: var(--soot); stroke-width: 3; stroke-dasharray: 9 4 5 6 3 9 }
+.hit { fill: transparent }
+.tip { visibility: hidden }
+.chart .tip, .chart .note { paint-order: stroke; stroke: var(--sky); stroke-width: 5px; stroke-linejoin: round }
+.chart .gap { font-weight: 600 }
+[aria-selected=true] .bird { fill: var(--brick) }
+[aria-selected=true] .stub { stroke: var(--brick) }
+[aria-selected=true] text { fill: var(--brick); font-weight: 700 }
+[aria-selected=true] .tip { visibility: visible }
+.covered { visibility: hidden }
+
+/* Town roofs, where the birds nest. The page below them is the ground. */
+.roofs { display: block; width: 100%; height: clamp(5rem, 10vw, 9rem); margin-top: 1.5rem; fill: var(--soot) }
+.ground { background: var(--soot); color: var(--sky-light); padding: 1rem 1rem 4rem; margin-top: -1px }
+.ground :focus-visible { outline-color: var(--sky-light) }
+.ground > div { max-width: 88rem; margin: 0 auto; display: grid; gap: 2.5rem 4rem }
+.ground p { margin-top: .8rem; max-width: 34em }
+summary { cursor: pointer; font-weight: 700; font-size: 1.9rem; line-height: 1.2 }
+table { border-collapse: collapse; width: 100%; max-width: 44rem; margin-top: .8rem; font-size: 1.1rem; line-height: 1.25; font-feature-settings: "lnum", "tnum" }
+caption { text-align: left; padding-bottom: .8rem }
+th, td { text-align: left; padding: .35rem .6rem .35rem 0; vertical-align: top }
+thead th { font-weight: 600; vertical-align: bottom; border-bottom: 2px solid var(--sky) }
+tbody th { font-weight: 700 }
+td:nth-last-child(-n+2), th:nth-last-child(-n+2):not([scope=row]) { text-align: right }
+.none { color: var(--sky) }
+.together { white-space: nowrap }
+
+@media (min-width: 60rem) {
+  .story { display: grid; grid-template-columns: minmax(20rem, 27rem) 1fr; column-gap: 4rem; padding: 2.5rem 2.5rem 0 }
+  .side { display: block; position: sticky; top: 2.5rem; align-self: start }
+  .readout { position: static; margin: 1.6rem 0 0; padding: 0 }
+  .readout strong { font-size: 2.6rem }
+  .readout p { min-height: 6rem }
+  .chart { margin-top: 0 }
+  .ground { padding: 2rem 2.5rem 5rem }
+  .ground > div { grid-template-columns: minmax(20rem, 27rem) 1fr }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="story">
+    <div class="side">
+      <header class="lede">
+        <h1>The swifts still arrive in early May. They leave a week sooner.</h1>
+        <p>For thirty summers, volunteers in Harrowmere have written down the day they saw the first swift and the day they saw the last. Each bird here is one summer. Its left wingtip marks the arrival, its right wingtip the last sighting, so a wider wing is a longer stay.</p>
+        <p>In the first ten years the last sighting fell around <span class="together" id="z1">5 August</span>. In the latest ten it fell around <span class="together" id="z2">29 July</span>.</p>
+        <p>The latest arrival was in <span class="together"><button type="button" data-year="2012">2012</button>.</span> The shortest stay was in <span class="together"><button type="button" data-year="2025">2025</button>.</span> Records are missing for <span class="together"><button type="button" data-year="2003">2003</button></span> and incomplete for <span class="together"><button type="button" data-year="2020">2020</button>.</span></p>
+        <p class="sample">Harrowmere is fictional and the data is invented.</p>
+      </header>
+      <div class="readout" id="readout" hidden>
+        <p aria-live="polite" id="said"></p>
+        <div class="step">
+          <button type="button" data-step="-1" aria-label="Previous year"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13l7-7 7 7"/></svg></button>
+          <button type="button" data-step="1" aria-label="Next year"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="chart" id="chart"></div>
+  </div>
+
+  <svg class="roofs" viewBox="0 0 1440 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 140V96l58-34 58 34h14V82l50-30 18 11V40h20v35l30 18v11h26V78l72-40 72 40v18h18V70h70V36h9v8h13v-8h13v8h13v-8h13v8h13v-8h9v104h-13V84l54-32 54 32v20h22V74l40-24V30h24v20h0l44 24v22h88l46-28 46 28h12V72l66-36 66 36v32h24V80l34-20V38h22v22l38 20v14l64-36 64 36h40v46z"/>
+  </svg>
+
+  <div class="ground">
+    <div>
+      <section>
+        <h2>How to read the record</h2>
+        <p>A first sighting is the first day that anyone saw a swift that year. A last sighting is only certain in hindsight, once no more birds have been seen for two weeks.</p>
+        <p>The two averages compare 1996–2005 with 2016–2025. They leave out 2003 and 2020, so each covers nine summers. Arrival moved by about a day, from <span id="a1">5 May</span> to <span id="a2">6 May</span>. The last sighting moved by seven.</p>
+        <p>The 2003 notebook was lost. In 2020 the watch was called off, and one person logged the arrival from a window. We have left those spaces empty and have not guessed. An empty space does not mean an empty sky.</p>
+        <p>The watch grew from 8 people in 1996 to 16 in 2025. More people should make a late bird easier to spot, so the change is unlikely to come from thinner watching. The record cannot say what caused it.</p>
+      </section>
+      <details id="numbers" open>
+        <summary>All thirty years as a table</summary>
+        <table>
+          <caption>First and last swift sightings in Harrowmere, 1996–2025. Sample data.</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">First seen</th><th scope="col">Last seen</th><th scope="col">Days</th><th scope="col">Watchers</th></tr></thead>
+          <tbody>
+        <tr><th scope="row">1996</th><td><time datetime="1996-05-04">4 May</time></td><td><time datetime="1996-08-09">9 August</time></td><td>97</td><td>8</td></tr>
+        <tr><th scope="row">1997</th><td><time datetime="1997-05-10">10 May</time></td><td><time datetime="1997-08-04">4 August</time></td><td>86</td><td>5</td></tr>
+        <tr><th scope="row">1998</th><td><time datetime="1998-05-03">3 May</time></td><td><time datetime="1998-08-06">6 August</time></td><td>95</td><td>6</td></tr>
+        <tr><th scope="row">1999</th><td><time datetime="1999-05-02">2 May</time></td><td><time datetime="1999-08-07">7 August</time></td><td>97</td><td>5</td></tr>
+        <tr><th scope="row">2000</th><td><time datetime="2000-05-07">7 May</time></td><td><time datetime="2000-08-04">4 August</time></td><td>89</td><td>8</td></tr>
+        <tr><th scope="row">2001</th><td><time datetime="2001-05-06">6 May</time></td><td><time datetime="2001-08-06">6 August</time></td><td>92</td><td>6</td></tr>
+        <tr><th scope="row">2002</th><td><time datetime="2002-05-04">4 May</time></td><td><time datetime="2002-08-03">3 August</time></td><td>91</td><td>10</td></tr>
+        <tr><th scope="row">2003</th><td class="none">Not recorded</td><td class="none">Not recorded</td><td class="none">Not known</td><td class="none">Not known</td></tr>
+        <tr><th scope="row">2004</th><td><time datetime="2004-05-06">6 May</time></td><td><time datetime="2004-08-03">3 August</time></td><td>89</td><td>8</td></tr>
+        <tr><th scope="row">2005</th><td><time datetime="2005-05-02">2 May</time></td><td><time datetime="2005-08-06">6 August</time></td><td>96</td><td>10</td></tr>
+        <tr><th scope="row">2006</th><td><time datetime="2006-05-09">9 May</time></td><td><time datetime="2006-08-07">7 August</time></td><td>90</td><td>7</td></tr>
+        <tr><th scope="row">2007</th><td><time datetime="2007-04-30">30 April</time></td><td><time datetime="2007-08-05">5 August</time></td><td>97</td><td>9</td></tr>
+        <tr><th scope="row">2008</th><td><time datetime="2008-05-03">3 May</time></td><td><time datetime="2008-07-31">31 July</time></td><td>89</td><td>11</td></tr>
+        <tr><th scope="row">2009</th><td><time datetime="2009-05-09">9 May</time></td><td><time datetime="2009-08-03">3 August</time></td><td>86</td><td>9</td></tr>
+        <tr><th scope="row">2010</th><td><time datetime="2010-05-07">7 May</time></td><td><time datetime="2010-08-05">5 August</time></td><td>90</td><td>8</td></tr>
+        <tr><th scope="row">2011</th><td><time datetime="2011-05-07">7 May</time></td><td><time datetime="2011-07-30">30 July</time></td><td>84</td><td>10</td></tr>
+        <tr><th scope="row">2012</th><td><time datetime="2012-05-14">14 May</time></td><td><time datetime="2012-08-01">1 August</time></td><td>79</td><td>8</td></tr>
+        <tr><th scope="row">2013</th><td><time datetime="2013-05-06">6 May</time></td><td><time datetime="2013-07-28">28 July</time></td><td>83</td><td>12</td></tr>
+        <tr><th scope="row">2014</th><td><time datetime="2014-05-01">1 May</time></td><td><time datetime="2014-07-30">30 July</time></td><td>90</td><td>10</td></tr>
+        <tr><th scope="row">2015</th><td><time datetime="2015-05-04">4 May</time></td><td><time datetime="2015-07-31">31 July</time></td><td>88</td><td>12</td></tr>
+        <tr><th scope="row">2016</th><td><time datetime="2016-05-10">10 May</time></td><td><time datetime="2016-07-31">31 July</time></td><td>82</td><td>13</td></tr>
+        <tr><th scope="row">2017</th><td><time datetime="2017-05-03">3 May</time></td><td><time datetime="2017-08-01">1 August</time></td><td>90</td><td>13</td></tr>
+        <tr><th scope="row">2018</th><td><time datetime="2018-05-09">9 May</time></td><td><time datetime="2018-08-02">2 August</time></td><td>85</td><td>11</td></tr>
+        <tr><th scope="row">2019</th><td><time datetime="2019-05-02">2 May</time></td><td><time datetime="2019-07-27">27 July</time></td><td>86</td><td>11</td></tr>
+        <tr><th scope="row">2020</th><td><time datetime="2020-05-09">9 May</time></td><td class="none">Not recorded</td><td class="none">Not known</td><td>1</td></tr>
+        <tr><th scope="row">2021</th><td><time datetime="2021-05-08">8 May</time></td><td><time datetime="2021-07-27">27 July</time></td><td>80</td><td>11</td></tr>
+        <tr><th scope="row">2022</th><td><time datetime="2022-05-03">3 May</time></td><td><time datetime="2022-07-29">29 July</time></td><td>87</td><td>14</td></tr>
+        <tr><th scope="row">2023</th><td><time datetime="2023-05-05">5 May</time></td><td><time datetime="2023-07-28">28 July</time></td><td>84</td><td>16</td></tr>
+        <tr><th scope="row">2024</th><td><time datetime="2024-05-05">5 May</time></td><td><time datetime="2024-07-31">31 July</time></td><td>87</td><td>12</td></tr>
+        <tr><th scope="row">2025</th><td><time datetime="2025-05-10">10 May</time></td><td><time datetime="2025-07-22">22 July</time></td><td>73</td><td>16</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </div>
+</main>
+
+<script>
+// The table is the data. The chart is drawn from it, so the two cannot disagree.
+const DAY = 864e5;
+const years = [...document.querySelectorAll('#numbers tbody tr')].map(tr => {
+  const year = +tr.cells[0].textContent;
+  const read = cell => {
+    const t = cell.querySelector('time');
+    // Days since 1 April of the same year, so leap years line up.
+    return t && { day: (Date.parse(t.dateTime) - Date.UTC(year, 3, 1)) / DAY, text: t.textContent };
+  };
+  const watchers = parseInt(tr.cells[4].textContent);
+  return { year, first: read(tr.cells[1]), last: read(tr.cells[2]), watchers };
+});
+const missing = {
+  2003: 'The notebook was lost',
+  2020: 'Leaving not recorded'
+};
+const FROM = 13, TO = 149;           // 14 April to 28 August
+const chart = document.getElementById('chart');
+const said = document.getElementById('said');
+let selected = years.length - 1;
+let options = [];
+
+const short = s => s.replace(/^(\d+ \w{3})\w*$/, '$1');
+const average = (list, key) => {
+  const full = list.filter(d => d.first && d.last);
+  return full.reduce((sum, d) => sum + d[key].day, 0) / full.length;
+};
+const dayName = n => new Date(Date.UTC(2001, 3, 1) + Math.round(n) * DAY)
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+// A swift from below. The wingtips sit exactly on x0 and x1, at height y. The body marks the middle.
+// Wing and body sizes carry no data. Points are listed for the right side and mirrored for the left.
+function swift(x0, x1, y, depth) {
+  const half = (x1 - x0) / 2, c = x0 + half, top = y - depth, k = depth / 46;
+  const at = side => (wing, px, py) => `${(c + side * (wing * half + px * k)).toFixed(1)} ${(top + py * k).toFixed(1)}`;
+  const R = at(1), L = at(-1), tail = `${c} ${(top + 25 * k).toFixed(1)}`;
+  return `M${c} ${(top - 3 * k).toFixed(1)}
+    Q${R(0, 3, -2)} ${R(0, 3.4, 5)} C${R(.12, 0, 2)} ${R(.2, 0, -1)} ${R(.32, 0, 1)}
+    C${R(.62, 0, 7)} ${R(.86, 0, 24)} ${R(1, 0, 46)}
+    C${R(.8, 0, 27)} ${R(.58, 0, 15)} ${R(.34, 0, 11)} C${R(.2, 0, 10)} ${R(.1, 0, 11)} ${R(0, 3, 14)}
+    L${R(0, 1.6, 21)} L${R(0, 5, 31)} L${tail} L${L(0, 5, 31)} L${L(0, 1.6, 21)} L${L(0, 3, 14)}
+    C${L(.1, 0, 11)} ${L(.2, 0, 10)} ${L(.34, 0, 11)} C${L(.58, 0, 15)} ${L(.8, 0, 27)} ${L(1, 0, 46)}
+    C${L(.86, 0, 24)} ${L(.62, 0, 7)} ${L(.32, 0, 1)} C${L(.2, 0, -1)} ${L(.12, 0, 2)} ${L(0, 3.4, 5)}
+    Q${L(0, 3, -2)} ${c} ${(top - 3 * k).toFixed(1)}Z`;
+}
+
+function draw() {
+  const width = chart.clientWidth, wide = width > 560;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const left = 2.6 * rem, head = 3.6 * rem;
+  const pitch = Math.max(wide ? 35 : 29, rem * 1.4), depth = wide ? 50 : 31;
+  const height = head + pitch * years.length + 1.6 * rem;
+  const x = day => left + (day - FROM) / (TO - FROM) * (width - left);
+  const y = i => head + pitch * i + pitch * .75;
+  const middle = x(76);              // mid June
+  const base = rem * .32;            // centres text on a wingtip
+
+  const months = [['May', 30], ['June', 61], ['July', 91], ['August', 122]].map(([name, day]) =>
+    `<line class="month" x1="${x(day)}" x2="${x(day)}" y1="${1.4 * rem}" y2="${height - 1.4 * rem}"/>
+     <text x="${x(day)}" y="${rem}" text-anchor="middle">1 ${wide ? name : name.slice(0, 3)}</text>
+     <text x="${x(day)}" y="${height - .2 * rem}" text-anchor="middle">1 ${wide ? name : name.slice(0, 3)}</text>`).join('');
+
+  // Each average is written on the row with missing dates, where nothing else needs the space.
+  const means = [[0, 9, 7], [20, 29, 24]].map(([from, to, at]) => {
+    const list = years.slice(from, to + 1);
+    return [['first', 'end', -7], ['last', 'start', 7]].map(([key, anchor, gap]) => {
+      const day = average(list, key), px = x(day);
+      return `<line class="mean" x1="${px}" x2="${px}" y1="${y(from) - pitch * .5}" y2="${y(to) + pitch * .4}"/>
+        <text class="note" data-near="${at}" text-anchor="${anchor}"><tspan x="${px + gap}" y="${y(at) - .3 * rem}">average</tspan><tspan x="${px + gap}" dy="1.05rem">${short(dayName(day))}</tspan></text>`;
+    }).join('');
+  }).join('');
+
+  const rows = years.map((d, i) => {
+    const py = y(i);
+    let mark = '';
+    if (d.first && d.last) {
+      mark = `<path class="bird" d="${swift(x(d.first.day), x(d.last.day), py, depth)}"/>`;
+    } else if (d.first) {
+      const a = x(d.first.day), s = x(14) - x(0);
+      mark = `<path class="stub" d="M${a} ${py}q${s * .45} ${-depth * .5} ${s} ${-depth * .78}"/>
+              <text class="gap" text-anchor="middle" x="${x(87)}" y="${py - depth + base + pitch * .3}">${missing[d.year]}</text>`;
+    } else {
+      mark = `<text class="gap" text-anchor="middle" x="${middle}" y="${py - depth + base + pitch * .3}">${missing[d.year]}</text>`;
+    }
+    const tips = (d.first ? `<text class="tip" text-anchor="end" x="${x(d.first.day) - 5}" y="${py + base}">${short(d.first.text)}</text>` : '')
+      + (d.last ? `<text class="tip" x="${x(d.last.day) + 5}" y="${py + base}">${short(d.last.text)}</text>` : '');
+    return `<g role="option" id="y${d.year}" aria-selected="false" aria-label="${sentence(d)}">
+      <rect class="hit" x="0" y="${py - pitch * .75}" width="${width}" height="${pitch}"/>
+      ${mark}<text x="0" y="${py + base}">${d.year}</text>${tips}</g>`;
+  }).join('');
+
+  chart.innerHTML = `<svg height="${height}" viewBox="0 0 ${width} ${height}" role="presentation"
+    ><g aria-hidden="true">${months}</g>${rows}<g aria-hidden="true" pointer-events="none">${means}</g></svg>`;
+  options = [...chart.querySelectorAll('[role=option]')];
+  select(selected);
+}
+
+function parts(d) {
+  if (!d.first) return ['No dates.', 'The notebook was lost.'];
+  if (!d.last) return [`Arrived ${d.first.text}.`, 'Leaving date not recorded.'];
+  return [`${d.first.text} to ${d.last.text}`, `${d.last.day - d.first.day} days, ${d.watchers} people watching`];
+}
+const sentence = d => `${d.year}. ${parts(d).join('. ').replace('..', '.')}`;
+
+function select(i) {
+  selected = Math.max(0, Math.min(years.length - 1, i));
+  options.forEach((o, n) => o.setAttribute('aria-selected', n === selected));
+  chart.setAttribute('aria-activedescendant', 'y' + years[selected].year);
+  // An average label gives way when the chosen year's own date needs the space.
+  chart.querySelectorAll('.note').forEach(n => {
+    const rows = Math.abs(n.dataset.near - selected);
+    n.classList.toggle('covered', rows === 1 || (rows === 0 && !!years[selected].first));
+  });
+  const [a, b] = parts(years[selected]);
+  const html = `<strong>${years[selected].year}</strong><span>${a}</span><span>${b}</span>`;
+  if (said.innerHTML !== html) said.innerHTML = html;
+}
+// Scroll only if the chosen year is off screen or behind the phone readout.
+function reveal() {
+  const box = options[selected].querySelector('.hit').getBoundingClientRect();
+  const bar = document.getElementById('readout');
+  const above = getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 50 : 50;
+  if (box.top < above || box.bottom > innerHeight - 40) window.scrollBy(0, box.top - (above + innerHeight) / 2);
+}
+
+chart.tabIndex = 0;
+chart.setAttribute('role', 'listbox');
+chart.setAttribute('aria-label', 'Swift arrival and last sighting by year. Use the up and down arrow keys.');
+document.getElementById('readout').hidden = false;
+
+// Hover selects a year, but only when the mouse itself moves. Browsers also send
+// pointermove when the page scrolls under a still mouse.
+let mouse = '';
+document.addEventListener('pointermove', e => {
+  const now = e.clientX + ',' + e.clientY, still = now === mouse;
+  mouse = now;
+  if (still || e.pointerType !== 'mouse') return;
+  const i = options.indexOf(e.target.closest('[role=option]'));
+  if (i >= 0 && i !== selected) select(i);
+});
+document.addEventListener('pointerdown', e => { mouse = e.clientX + ',' + e.clientY });
+chart.addEventListener('click', e => {
+  const i = options.indexOf(e.target.closest('[role=option]'));
+  if (i >= 0) select(i);
+});
+chart.addEventListener('keydown', e => {
+  const to = { ArrowDown: selected + 1, ArrowUp: selected - 1, PageDown: selected + 5, PageUp: selected - 5, Home: 0, End: years.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault(); select(to); reveal();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.step) select(selected + +b.dataset.step);
+  else if (b.dataset.year) select(years.findIndex(d => d.year == b.dataset.year));
+  else return;
+  reveal();
+});
+
+// The averages quoted in the text come from the same rows.
+[['a', 'first'], ['z', 'last']].forEach(([id, key]) => {
+  document.getElementById(id + 1).textContent = dayName(average(years.slice(0, 10), key));
+  document.getElementById(id + 2).textContent = dayName(average(years.slice(-10), key));
+});
+
+let drawn = 0;
+new ResizeObserver(() => requestAnimationFrame(() => {
+  if (chart.clientWidth !== drawn) { drawn = chart.clientWidth; draw() }
+})).observe(chart);
+draw();
+</script>
+</body>
+</html>

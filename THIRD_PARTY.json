@@ -156,7 +156,7 @@
       "source": "https://github.com/pbakaus/impeccable",
       "license": "Apache-2.0",
       "use": "Modified critique/polish review paragraph only; no runtime or typography/native-platform adaptation",
-      "distribution": "skills/ingenium/references/methods/contract.md with LICENSE-IMPECCABLE and NOTICE-IMPECCABLE",
+      "distribution": "docs/helpers/methods/contract.md with LICENSE-IMPECCABLE and NOTICE-IMPECCABLE",
       "qualification": "Source inspection; no upstream execution or general effectiveness claim"
     },
     {
@@ -177,6 +177,10 @@
     {
       "source": "https://developers.openai.com/plugins/build/skills",
       "use": "Skill structure and routing guidance"
+    },
+    {
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/813772f",
+      "use": "Reviewed for ideas: contraindications beside options and failure/fix pairs. No upstream text, data or code included."
     }
   ],
   "assets": "Examples contain original synthetic MIT artwork and original limited font sources, plus three selected unmodified DejaVu font files with separate retained notices/hashes. No private brief, annotations or benchmark references are distributed. Sixteen selected Radix Colors CSS scales are bundled with exact MIT notice/provenance. Optional local Fontsource/Iconify/Fluent/Hero sources and Bulma/Open Props CSS are not vendored; selected exports retain their applicable notices and scoped evidence.",

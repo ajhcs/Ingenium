@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mendable: lamp, radio, kettle and sewing machine repairs, Eastmoor</title>
+<meta name="description" content="Point to the broken part and see whether we can mend it, roughly what it costs and which day to bring it in.">
+<style>
+/* The idea: the shop's own two-tone wall. Objects stand on a shelf on the pale half,
+   the answer hangs on the dark half, and a flex runs from the fault to the ticket. */
+@font-face { font-family: Solway; src: url(fonts/Solway-ExtraBold.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: Karla; src: url(fonts/Karla.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --wall: #BFD6C3;   /* upper wall: old workshop green */
+  --dado: #12483C;   /* lower wall */
+  --ink: #12332B;
+  --soft: #41605A;   /* secondary text on white: 6.8:1 */
+  --paper: #FFFFFF;
+  --flex: #FFC62E;   /* the cable, and whatever is selected. Nothing else. */
+  --red: #D5382B;
+  --gutter: clamp(1.25rem, 4.4vw, 4rem);
+  --display: Solway, Rockwell, serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1.0625rem/1.5 Karla, "Trebuchet MS", sans-serif; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p, ol, ul, dl, dd, table { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.dado :focus-visible { outline-color: #fff; }
+.ticket :focus-visible { outline-color: var(--ink); }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: #fff; padding: .75rem 1rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- top ---------- */
+.wall { background: var(--wall); }
+body > .wall { position: relative; z-index: 1; } /* the shelf tucks up under the heading */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; padding: 1.1rem var(--gutter); }
+.name { font: 800 1.75rem/1 var(--display); letter-spacing: -.02em; text-decoration: none; margin-right: auto; }
+header p { font-weight: 600; }
+header a { padding: .5rem 0; }
+.intro { display: grid; grid-template-columns: auto minmax(16rem, 1fr); gap: 1rem clamp(2rem, 5vw, 5rem); align-items: end; padding: clamp(.5rem, 1vw, 1rem) var(--gutter) 0; }
+h1 { font-size: clamp(3.2rem, 1rem + 6.4vw, 6.75rem); line-height: .92; padding-bottom: .16em; letter-spacing: -.045em; margin-left: -.04em; }
+.intro p { font-size: 1.1875rem; line-height: 1.45; max-width: 27rem; padding-bottom: 1.1rem; }
+
+/* ---------- shelf ---------- */
+.checker { position: relative; }
+.shelf { display: flex; align-items: flex-end; gap: clamp(.5rem, 1.6vw, 1.75rem); margin-top: -1.75rem; padding: 0 var(--gutter); }
+.thing { position: relative; flex: 1 1 0; min-width: 0; transition: flex-grow .34s var(--ease); }
+.thing.on { flex-grow: 1.45; }
+.thing svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pick { position: absolute; inset: -.5rem -.25rem -3.35rem; display: flex; align-items: flex-end; justify-content: center; z-index: 5; }
+.pick span { height: 3.25rem; display: flex; align-items: center; font: 800 1.1875rem/1 var(--display); letter-spacing: -.01em; padding: 0 .4rem; box-shadow: inset 0 0 0 transparent; }
+.pick:hover span { box-shadow: inset 0 -5px 0 var(--ink); }
+.thing.on .pick { pointer-events: none; }
+.thing.on .pick span { background: var(--flex); padding-inline: 1rem; box-shadow: none; }
+.thing:not(.on) .art { transition: transform .18s ease-out; transform-origin: 50% 100%; }
+.thing:not(.on):hover .art { transform: rotate(-1.5deg); }
+.edge { height: 3.25rem; background: #fff; box-shadow: 0 7px 0 #0B352C; position: relative; z-index: 4; } /* the flex passes behind the shelf */
+
+.spots { display: none; }
+.thing.on .spots { display: block; }
+.spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; z-index: 5; display: grid; place-items: center; }
+.spot::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 5px solid var(--ink); transition: transform .14s ease-out; }
+.spot:hover::before { transform: scale(1.25); }
+.spot[aria-pressed=true]::before { background: var(--ink); border-color: var(--flex); width: 30px; height: 30px; border-width: 7px; }
+.flex { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+
+/* faults show on the drawing */
+.when { opacity: 0; }
+[data-fault=flicker] .glow { animation: flicker 2.6s steps(1) infinite; }
+[data-fault=dead] .glow, [data-fault=flex] .glow, [data-fault=led] .glow { opacity: 0; }
+.upper { transition: transform .5s var(--ease); transform-origin: 70px 215px; }
+[data-fault=arm] .upper { transform: rotate(33deg); }
+[data-fault=arm] .glow { opacity: 0; }
+/* the two marks on the lamp head follow it down */
+[data-fault=arm] .spot[data-i="1"] { left: 67% !important; top: 69% !important; }
+[data-fault=arm] .spot[data-i="4"] { left: 71.4% !important; top: 43.7% !important; }
+[data-fault=flex] .w-flex, [data-fault=loft] .w-loft, [data-fault=hum] .w-hum, [data-fault=crackle] .w-crackle,
+[data-fault=leak] .w-leak, [data-fault=trips] .w-trips, [data-fault=early] .w-early, [data-fault=jam] .w-jam { opacity: 1; }
+[data-fault=mute] .dial, [data-fault=loft] .dial { fill: #A9A78E; }
+.needle { transition: transform .5s var(--ease); }
+[data-fault=tuning] .needle { transform: translateX(-64px) rotate(9deg); transform-box: fill-box; transform-origin: 50% 100%; }
+.lid { transition: transform .3s var(--ease); transform-box: fill-box; transform-origin: 100% 100%; }
+[data-fault=loose] .lid { transform: rotate(14deg) translateY(-5px); }
+[data-fault=kdead] .neon, [data-fault=trips] .neon, [data-fault=early] .neon { fill: #3B4A46; }
+@keyframes flicker { 0%, 38%, 46%, 60%, 100% { opacity: 1 } 34%, 42%, 54% { opacity: .08 } }
+
+/* ---------- answer ---------- */
+.dado { background: var(--dado); color: #fff; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 5rem); padding: 3rem var(--gutter) 4rem; align-items: start; }
+.dado h2 { font-size: 1.75rem; line-height: 1.1; margin-bottom: .9rem; }
+.faults button { display: block; width: 100%; padding: .62rem .9rem; margin-left: -.9rem; font-size: 1.1875rem; line-height: 1.3; font-weight: 600; border-radius: 3px; }
+.faults button:hover { background: rgb(255 255 255 / .12); }
+.faults button[aria-pressed=true] { background: var(--flex); color: var(--ink); }
+.ticket { position: relative; margin-top: 1.5rem; background: var(--paper); color: var(--ink); padding: 2.1rem clamp(1.25rem, 2.6vw, 2.25rem) 1.75rem; border-radius: 4px; }
+.verdict { font: 800 clamp(1.6rem, .9rem + 5.4vw, 3.5rem)/.95 var(--display); letter-spacing: -.035em; }
+.count { margin-top: .6rem; color: var(--soft); font-weight: 600; }
+.facts { display: grid; grid-template-columns: auto auto 1.25fr; gap: 1rem 2rem; margin: 1.4rem 0 1.25rem; }
+.facts dt { font-weight: 600; color: var(--soft); }
+.facts dd { font: 800 1.4375rem/1.15 var(--display); letter-spacing: -.02em; }
+.why { max-width: 37rem; }
+.first { margin-top: .6rem; max-width: 37rem; }
+.first b { font-weight: 800; }
+.keep { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: 1.35rem; }
+.btn { background: var(--ink); color: #fff; font-weight: 700; padding: .72rem 1.15rem; border-radius: 4px; }
+.btn:hover { background: #000; }
+.keep output { font-weight: 600; }
+
+/* ---------- money ---------- */
+section.plain { padding: clamp(3.5rem, 7vw, 6.5rem) var(--gutter); }
+.money { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2rem clamp(2rem, 7vw, 7rem); align-items: end; }
+.money h2 { font-size: clamp(2.1rem, 1.1rem + 3.5vw, 4rem); line-height: 1; letter-spacing: -.035em; }
+.money p + p { margin-top: .9rem; }
+.sign { font-weight: 700; }
+
+/* ---------- bench ---------- */
+.bench { padding-top: 0 !important; }
+.bench h2, .week h2 { font-size: clamp(1.8rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.05; }
+.bench > p { margin: .6rem 0 1.75rem; max-width: 36rem; color: var(--soft); }
+.bench li { display: grid; grid-template-columns: 4rem minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); gap: 0 1.75rem; padding: .95rem 0; border-top: 2px solid var(--wall); align-items: baseline; }
+.bench li:last-child { border-bottom: 2px solid var(--wall); }
+.bench .no { font-variant-numeric: tabular-nums; color: var(--soft); }
+.bench h3 { font-size: 1.3125rem; line-height: 1.2; }
+.bench .state { font-weight: 700; }
+.bench .gone { color: #A92318; }
+
+/* ---------- week and shop front ---------- */
+.week { background: var(--wall); padding: clamp(3.5rem, 6vw, 5.5rem) var(--gutter) 0; }
+.when-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: 1.6rem; align-items: start; }
+table { border-collapse: separate; border-spacing: 4px; width: calc(100% + 8px); margin-left: -4px; table-layout: fixed; }
+th, td { text-align: left; font-weight: 600; padding: .7rem .8rem; vertical-align: top; line-height: 1.3; }
+thead th { font: 800 1.1875rem/1.1 var(--display); }
+thead small { display: block; font: 600 .9375rem/1.35 Karla, sans-serif; margin-top: .25rem; }
+tbody th { padding-left: 0; width: 30%; }
+thead td { width: 30%; padding-left: 0; }
+td.in { background: var(--dado); color: #fff; }
+td.out { background: rgb(255 255 255 / .38); color: #37554E; }
+.today { box-shadow: inset 0 -6px 0 var(--flex); }
+.find p + p { margin-top: .8rem; }
+.find strong { font: 800 1.3125rem/1.25 var(--display); letter-spacing: -.01em; display: block; }
+.street { display: block; width: calc(100% + 2 * var(--gutter)); height: auto; margin: 2.5rem calc(-1 * var(--gutter)) 0; }
+footer { background: var(--dado); color: #fff; padding: 1.5rem var(--gutter) 2rem; display: flex; flex-wrap: wrap; gap: .5rem 3rem; justify-content: space-between; font-size: 1rem; }
+footer p { max-width: 44rem; }
+
+/* ---------- narrow: choose from a row, then see one thing large ---------- */
+@media (max-width: 820px) {
+  .intro, .dado, .money, .when-grid { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-top: .25rem; }
+  .intro p { font-size: 1.0625rem; max-width: 30rem; }
+  .shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: -.75rem; }
+  .thing { position: static; }
+  .thing .frame { grid-row: 1; display: none; }
+  .shelf .thing { display: contents; }
+  .thing.on .frame { display: block; position: relative; grid-column: 1 / -1; grid-row: 1; width: min(76vw, 24rem); margin: 0 auto; }
+  .pick { inset: auto; grid-row: 2; position: relative; height: 3.25rem; background: #fff; }
+  .pick span { font-size: min(1.0625rem, 4.4vw); padding: 0 .3rem; text-align: center; }
+  .thing.on .pick span { padding-inline: .5rem; }
+  .pick:first-of-type span { text-align: center; }
+  .edge { height: 0; }
+  .shelf { background: linear-gradient(#fff, #fff) bottom / 100% 3.25rem no-repeat; }
+  .ticket { margin-top: 0; }
+  .dado { padding-top: 2.2rem; gap: 3.4rem; padding-bottom: 3rem; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .facts div:last-child { grid-column: 1 / -1; }
+  .bench li { grid-template-columns: 3.1rem minmax(0, 1fr); }
+  .bench li > :nth-child(n+3) { grid-column: 2; }
+  .street { width: 175%; margin-left: -48%; }
+  .week { overflow: hidden; }
+}
+@media (max-width: 1160px) { .when-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  header p.phone { order: 3; }
+  .week table, .week tbody, .week tr { display: block; width: 100%; margin: 0; }
+  .week thead { display: none; }
+  .week tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 1.4rem; }
+  .week tbody th { grid-column: 1 / -1; width: auto; font: 800 1.1875rem/1.2 var(--display); padding: 0 0 .3rem; }
+  .week td::before { content: attr(data-day); display: block; font-weight: 800; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  [data-fault=flicker] .glow { opacity: .35; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#checker">Skip to the repair checker</a>
+
+<div class="wall">
+  <header>
+    <a class="name" href="#top" id="top">Mendable</a>
+    <p id="open">Open Wednesday to Saturday</p>
+    <p class="phone"><a href="tel:01632960148">01632 960148</a></p>
+    <p><a href="#find">Find us</a></p>
+  </header>
+  <section class="intro" aria-label="Introduction">
+    <h1>Don’t bin it yet.</h1>
+    <p>We mend lamps, radios, kettles and sewing machines at 14 Tanner’s Row. Pick yours, point to the trouble, and we’ll tell you if it’s worth the trip.</p>
+  </section>
+</div>
+
+<main>
+<div class="checker" id="checker">
+  <div class="wall">
+    <div class="shelf" id="shelf">
+
+      <div class="thing" data-thing="lamp"><div class="frame">
+        <svg viewBox="0 0 370 400" aria-hidden="true"><clipPath id="above-shelf"><path d="M-60-80H900V399H-60z"/></clipPath><g class="art" clip-path="url(#above-shelf)">
+          <path d="M52 388H8C-6 388-14 380-18 372" fill="none" stroke="#12332B" stroke-width="7" stroke-linecap="round"/>
+          <g class="when w-flex" fill="none" stroke-linecap="round" stroke-width="4"><path d="M30 388l-10-12M30 388l-13-3" stroke="#D5382B"/><path d="M30 388l-12 7" stroke="#fff"/></g>
+          <rect x="50" y="374" width="150" height="24" rx="10" fill="#D5382B"/><path d="M50 388h150a10 10 0 0 1-10 10H60a10 10 0 0 1-10-10z" fill="#A3231B"/>
+          <rect x="146" y="365" width="30" height="11" rx="4" fill="#12332B"/>
+          <path d="M104 376l8-34h22l8 34z" fill="#A3231B"/>
+          <path d="M117 350L64 219M131 345L78 212" stroke="#12332B" stroke-width="7" stroke-linecap="round"/>
+          <path d="M112 318l9-12-14-4 10-11-14-4 10-11-14-4" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="123" cy="348" r="13" fill="#12332B"/><circle cx="123" cy="348" r="5" fill="#BFD6C3"/>
+          <g class="upper">
+            <path d="M66 208L216 92M76 222L226 106" stroke="#12332B" stroke-width="7" stroke-linecap="round"/>
+            <g transform="translate(228 100) rotate(-18)">
+              <path class="glow" d="M-62 74H66L142 330H-118z" fill="#FFE27A" opacity=".75"/>
+              <circle class="glow" cx="2" cy="74" r="25" fill="#FFF6CF"/>
+              <circle cx="2" cy="74" r="23" fill="none" stroke="#12332B" stroke-opacity=".18" stroke-width="3"/>
+              <path d="M-20-34h44a8 8 0 0 1 8 8v20C52 8 70 40 74 74H-70C-66 40-48 8-28-6v-20a8 8 0 0 1 8-8z" fill="#D5382B"/>
+              <path d="M6-34h18a8 8 0 0 1 8 8v20C52 8 70 40 74 74H36C36 30 26 4 6-8z" fill="#A3231B"/>
+              <path d="M-52 58C-46 34-36 18-22 8" fill="none" stroke="#F58A78" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <circle cx="70" cy="215" r="16" fill="#12332B"/><circle cx="70" cy="215" r="6" fill="#BFD6C3"/>
+          </g>
+        </g></svg><div class="spots"></div></div>
+        <button class="pick"><span>Lamp</span></button>
+      </div>
+
+      <div class="thing" data-thing="radio"><div class="frame">
+        <svg viewBox="0 0 400 400" aria-hidden="true"><g class="art">
+          <path d="M60 384h40v14H60zM300 384h40v14h-40z" fill="#12332B"/>
+          <path d="M118 142c0-34 22-46 46-46h72c24 0 46 12 46 46" fill="none" stroke="#5E2D17" stroke-width="13"/>
+          <rect x="14" y="138" width="372" height="250" rx="42" fill="#8F4A27"/>
+          <path d="M14 300v46a42 42 0 0 0 42 42h288a42 42 0 0 0 42-42v-46c0 34-20 50-50 50H64c-30 0-50-16-50-50z" fill="#6D3419"/>
+          <path d="M44 166c30-10 90-12 150-12" fill="none" stroke="#C07A4C" stroke-width="6" stroke-linecap="round"/>
+          <rect x="40" y="178" width="178" height="168" rx="22" fill="#E8B25A"/>
+          <g stroke="#B77D2E" stroke-width="5"><path d="M58 190v144M74 182v160M90 180v164M106 180v164M122 180v164M138 180v164M154 180v164M170 180v164M186 182v160M202 190v144"/></g>
+          <rect x="236" y="178" width="124" height="86" rx="10" fill="#12332B"/><rect class="dial" x="242" y="184" width="112" height="74" rx="6" fill="#FFF0B8"/>
+          <g stroke="#12332B" stroke-width="2.5"><path d="M254 206v10M266 206v6M278 206v10M290 206v6M302 206v10M314 206v6M326 206v10M338 206v6"/></g>
+          <g font-family="Karla" font-size="11" font-weight="700" fill="#12332B"><text x="250" y="240">Hale</text><text x="284" y="240">Orrin</text><text x="321" y="240">Lume</text></g>
+          <rect class="needle" x="313" y="186" width="5" height="70" fill="#D5382B"/>
+          <g><circle cx="266" cy="310" r="27" fill="#4A2210"/><circle cx="266" cy="307" r="21" fill="#FFF0B8"/><path d="M266 290v14" stroke="#4A2210" stroke-width="5" stroke-linecap="round"/></g>
+          <g><circle cx="331" cy="310" r="27" fill="#4A2210"/><circle cx="331" cy="307" r="21" fill="#FFF0B8"/><path d="M343 295l-9 9" stroke="#4A2210" stroke-width="5" stroke-linecap="round"/></g>
+          <g class="when w-hum" fill="none" stroke="#12332B" stroke-width="6" stroke-linecap="round"><path d="M56 262q12-34 24 0t24 0 24 0 24 0 24 0 24 0"/></g>
+          <g class="when w-crackle" fill="none" stroke="#12332B" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M56 262l16-8 10-34 14 70 12-40 14 24 10-52 16 70 12-36 18 6"/></g>
+          <g class="when w-loft"><path d="M40 146c40-16 78-6 104-10s80 8 118 0 70 0 98 10l-6 6H46z" fill="#DDE3DC"/><path d="M386 170C360 172 344 156 344 138M386 192C346 194 322 170 322 138M386 138l-52 46" fill="none" stroke="#fff" stroke-width="2.5"/></g>
+        </g></svg><div class="spots"></div></div>
+        <button class="pick"><span>Radio</span></button>
+      </div>
+
+      <div class="thing" data-thing="kettle"><div class="frame">
+        <svg viewBox="0 0 370 400" aria-hidden="true"><g class="art">
+          <g class="when w-leak" fill="#F2FAFD"><path d="M-34 399c4-20 34-24 66-22h40v22zM300 399v-14c30-2 52 2 58 14z"/><path d="M40 344c8 12 10 16 10 21a10 10 0 0 1-20 0c0-5 2-9 10-21zM18 352c5 8 7 11 7 14a7 7 0 0 1-14 0c0-3 2-6 7-14z"/></g>
+          <path d="M306 388h50" stroke="#12332B" stroke-width="7" stroke-linecap="round"/>
+          <path d="M84 246C52 238 46 200 20 176l34-14c18 24 22 40 50 46z" fill="#1E5488"/><path d="M12 178l46-20 5 10-46 21z" fill="#12332B"/>
+          <path d="M106 196C92 62 270 62 262 196" fill="none" stroke="#12332B" stroke-width="21" stroke-linecap="round"/>
+          <path d="M66 374C52 258 96 168 184 168s132 90 118 206z" fill="#2F74B5"/>
+          <path d="M230 178c46 24 72 98 62 196h10C316 258 272 168 184 168c16 0 32 4 46 10z" fill="#1E5488"/><path d="M262 208c26 40 36 102 30 166h10c8-68-4-126-40-166z" fill="#1E5488"/>
+          <path d="M96 300c0-44 14-74 36-92" fill="none" stroke="#9CC9EC" stroke-width="9" stroke-linecap="round"/>
+          <g class="lid"><path d="M132 176c10-16 28-22 52-22s42 6 52 22z" fill="#1E5488"/><circle cx="184" cy="145" r="12" fill="#12332B"/></g>
+          <rect x="54" y="370" width="260" height="28" rx="8" fill="#12332B"/>
+          <rect x="238" y="330" width="38" height="24" rx="6" fill="#12332B"/><rect class="neon" x="246" y="337" width="22" height="10" rx="3" fill="#FF8A3C"/>
+          <g class="when w-trips"><path transform="translate(-122 -330) scale(1.75)" d="M176 326l-18 34h16l-10 30 32-40h-17l13-24z" fill="#FFF6CF" stroke="#12332B" stroke-width="4" stroke-linejoin="round"/></g>
+          <g class="when w-early" fill="#E6E2D2"><path d="M92 370c-2-16 8-20 14-14 6-14 20-10 24 0 8-12 22-10 26 2 8-14 24-10 28 0 8-10 20-8 24 2 8-10 20-6 20 10z"/></g>
+        </g></svg><div class="spots"></div></div>
+        <button class="pick"><span>Kettle</span></button>
+      </div>
+
+      <div class="thing" data-thing="machine"><div class="frame">
+        <svg viewBox="0 0 500 400" aria-hidden="true"><g class="art">
+          <rect x="16" y="338" width="426" height="60" rx="8" fill="#A95B2E"/><path d="M16 372h426v18a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z" fill="#7D3E1C"/>
+          <path d="M442 386h22" stroke="#12332B" stroke-width="6"/>
+          <path d="M448 398l8-26 44 8v18z" fill="#12332B"/>
+          <rect x="300" y="88" width="10" height="36" fill="#7D3E1C"/><path d="M286 88h38v8h-38zM286 120h38v-6h-38z" fill="#7D3E1C"/><rect x="290" y="94" width="30" height="22" fill="#D5382B"/>
+          <circle cx="428" cy="180" r="50" fill="none" stroke="#101A17" stroke-width="15"/><path d="M428 136v88M384 180h88" stroke="#101A17" stroke-width="9"/><circle cx="428" cy="180" r="12" fill="#E3B23C"/>
+          <path d="M30 322h404v16H30z" fill="#101A17"/>
+          <path d="M296 324c18-40 12-86-14-100-18-8-70-8-92-8-16 0-22 8-22 24v30H98V160c0-28 14-40 38-40h224c34 0 50 18 50 50v154z" fill="#1D2C28"/>
+          <path d="M296 324c18-40 12-86-14-100h22c30 20 34 60 22 100z" fill="#101A17"/>
+          <path d="M120 138c4-4 10-6 18-6h210" fill="none" stroke="#587068" stroke-width="5" stroke-linecap="round"/>
+          <g fill="none" stroke="#E3B23C" stroke-width="4" stroke-linecap="round"><path d="M196 154h140M196 200h70"/><path d="M340 300c0-40 0-78 0-100"/><path d="M390 300V188c0-18-8-26-24-26"/></g>
+          <g fill="#E3B23C"><circle cx="365" cy="228" r="9"/><circle cx="365" cy="206" r="6"/><circle cx="365" cy="250" r="6"/><circle cx="350" cy="228" r="5"/><circle cx="380" cy="228" r="5"/></g>
+          <text x="200" y="188" font-family="Solway" font-weight="800" font-size="27" fill="#E3B23C" textLength="124">Gannet</text>
+          <circle cx="124" cy="192" r="17" fill="#C9D2CC"/><circle cx="124" cy="192" r="8" fill="#12332B"/>
+          <path d="M305 94C260 84 180 92 150 116L124 176v24l9 72" fill="none" stroke="#D5382B" stroke-width="3"/>
+          <rect x="127" y="268" width="13" height="26" fill="#C9D2CC"/><path d="M133 292v28" stroke="#C9D2CC" stroke-width="4"/><path d="M116 316h34l-5-10h-8v-14h-6v14z" fill="#C9D2CC"/>
+          <path d="M6 350c0-24 16-30 40-30h186v10H60c-10 0-14 6-14 20v26H6z" fill="#7FB4DC"/><path d="M60 324h70" stroke="#D5382B" stroke-width="3.5" stroke-dasharray="9 5"/>
+          <g class="when w-jam" fill="none" stroke="#D5382B" stroke-width="4" stroke-linecap="round"><path d="M112 340c-22 14 6 30 20 14s-20-24-6-10 44 6 32-8-46 24-14 28 34-12 18-22-40 4-30 18"/><path d="M128 366c-6 14 8 16 4 26M146 362c8 10-2 18 4 26"/></g>
+        </g></svg><div class="spots"></div></div>
+        <button class="pick"><span>Sewing machine</span></button>
+      </div>
+
+    </div>
+  </div>
+  <div class="edge"></div>
+  <svg class="flex" aria-hidden="true">
+    <path id="lead-shadow" fill="none" stroke="#12332B" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="lead" fill="none" stroke="#FFC62E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="plug"><rect x="-13" y="-34" width="26" height="16" rx="5" fill="#12332B"/><path d="M-27-20h54a5 5 0 0 1 5 5l-3 21h-58l-3-21a5 5 0 0 1 5-5z" fill="#FFC62E" stroke="#12332B" stroke-width="3"/><path d="M-15-8h30" stroke="#12332B" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>
+
+  <div class="dado">
+    <div>
+      <h2 id="ask">What’s wrong with the lamp?</h2>
+      <ul class="faults" id="faults" aria-labelledby="ask"></ul>
+    </div>
+    <div class="ticket" id="ticket">
+      <div aria-live="polite" aria-atomic="true">
+        <p class="verdict" id="verdict">£8 to look.</p>
+        <p class="count" id="count">Bring it in Wednesday to Saturday and we’ll tell you while you wait.</p>
+        <dl class="facts" id="facts" hidden>
+          <div><dt>Usually costs</dt><dd id="cost"></dd></div>
+          <div><dt>Takes</dt><dd id="time"></dd></div>
+          <div><dt>Best day to come in</dt><dd id="day"></dd></div>
+        </dl>
+        <p class="why" id="why"></p>
+        <p class="first" id="first"></p>
+      </div>
+      <div class="keep" id="keep" hidden><button class="btn" id="copy">Copy this to bring with you</button><output id="copied"></output></div>
+    </div>
+  </div>
+</div>
+
+<section class="plain money">
+  <h2>It’s £8 for us to look. If we mend it, that comes off the bill.</h2>
+  <div>
+    <p>We ring you with a price before we start, and we stick to it. If it can’t be mended, or it isn’t worth it, we’ll say so and tell you why. The £8 is all you’ll pay.</p>
+    <p>Sorry, no microwaves, phones, or anything that runs on gas.</p>
+    <p class="sign">Nesta, Idris and Marguerite</p>
+  </div>
+</section>
+
+<section class="plain bench">
+  <h2>On the bench this week</h2>
+  <p>Some of what neighbours have brought in. One of these isn’t going to make it.</p>
+  <ol style="list-style:none">
+    <li><span class="no">1187</span><h3>Brass banker’s lamp</h3><p>Pull chain came away in someone’s hand</p><p class="state">New switch in, ready to collect</p></li>
+    <li><span class="no">1184</span><h3>Kitchen radio, 1961</h3><p>Hums louder than the news</p><p class="state">Waiting for two capacitors</p></li>
+    <li><span class="no">1183</span><h3>Hand-crank sewing machine</h3><p>Seized after eleven years in a shed</p><p class="state">Soaking in oil, turning a little</p></li>
+    <li><span class="no">1179</span><h3>Glass jug kettle</h3><p>Trips the whole kitchen</p><p class="state gone">Element is sealed in. Going home unmended, sorry.</p></li>
+    <li><span class="no">1176</span><h3>Child’s mushroom night light</h3><p>“He won’t sleep without it”</p><p class="state">Done the same afternoon</p></li>
+  </ol>
+</section>
+
+<section class="week" id="find">
+  <h2>Come when the right person is in</h2>
+  <div class="when-grid">
+    <table>
+      <thead><tr><td></td><th scope="col" data-d="3">Wed<small>9:30 to 5:30</small></th><th scope="col" data-d="4">Thu<small>9:30 to 5:30</small></th><th scope="col" data-d="5">Fri<small>9:30 to 5:30</small></th><th scope="col" data-d="6">Sat<small>9:30 to 2:00</small></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lamps and kettles</th><td class="in" data-day="Wed 9:30–5:30">Nesta</td><td class="in" data-day="Thu 9:30–5:30">Nesta</td><td class="in" data-day="Fri 9:30–5:30">Nesta</td><td class="in" data-day="Sat 9:30–2:00">Nesta</td></tr>
+        <tr><th scope="row">Radios</th><td class="out" data-day="Wed 9:30–5:30">Drop off only</td><td class="in" data-day="Thu 9:30–5:30">Idris</td><td class="out" data-day="Fri 9:30–5:30">Drop off only</td><td class="in" data-day="Sat 9:30–2:00">Idris</td></tr>
+        <tr><th scope="row">Sewing machines</th><td class="in" data-day="Wed 9:30–5:30">Marguerite</td><td class="out" data-day="Thu 9:30–5:30">Drop off only</td><td class="in" data-day="Fri 9:30–5:30">Marguerite</td><td class="out" data-day="Sat 9:30–2:00">Drop off only</td></tr>
+      </tbody>
+    </table>
+    <div class="find">
+      <p><strong>14 Tanner’s Row, Eastmoor</strong>Between the launderette and the chip shop. The 6 and the 41 stop outside.</p>
+      <p>There’s no step, and you can pull up at the door if you’re carrying a sewing machine. We shut on bank holidays.</p>
+      <p><a href="tel:01632960148">01632 960148</a></p>
+    </div>
+  </div>
+  <svg class="street" viewBox="0 0 1440 400" role="img" aria-label="Drawing of the shop front, with a launderette on the left and a chip shop on the right">
+    <!-- neighbours stay tonal so that the shop is the only thing in full colour -->
+    <g fill="#A5C2AB"><path d="M0 60h470v340H0zM970 40h470v360H970z"/></g>
+    <g fill="#BFD6C3"><rect x="60" y="180" width="250" height="150"/><rect x="350" y="180" width="86" height="220"/><rect x="1130" y="180" width="250" height="150"/><rect x="1004" y="180" width="86" height="220"/></g>
+    <g fill="none" stroke="#A5C2AB" stroke-width="9"><circle cx="106" cy="272" r="27"/><circle cx="185" cy="272" r="27"/><circle cx="264" cy="272" r="27"/><path d="M1160 330v-60h190v60M1180 270v-34h60v34"/></g>
+    <g fill="#5F8571" font-family="Solway" font-weight="800" font-size="36"><text x="60" y="142">Launderette</text><text x="1130" y="142">Fish &amp; chips</text></g>
+    <rect x="470" y="0" width="500" height="400" fill="#D5382B"/>
+    <rect x="470" y="60" width="500" height="82" fill="#12332B"/><text x="720" y="118" text-anchor="middle" font-family="Solway" font-weight="800" font-size="54" letter-spacing="-1.5" fill="#fff">Mendable</text>
+    <g fill="#A3231B"><rect x="470" y="142" width="500" height="10"/><rect x="486" y="340" width="312" height="60"/></g>
+    <rect x="500" y="170" width="284" height="162" fill="#12332B"/><rect x="508" y="178" width="268" height="146" fill="#FFE9A3"/>
+    <rect x="818" y="170" width="122" height="230" fill="#12332B"/><rect x="830" y="182" width="98" height="140" fill="#FFE9A3"/><circle cx="836" cy="350" r="6" fill="#FFC62E"/>
+    <!-- window display -->
+    <g fill="#12332B"><path d="M508 300h268v6H508z"/><path d="M528 300v-7h36v7zM544 293l-14-38 30-22 3 4-26 20 13 36z"/><path d="M552 224l30-6 12 28-52 8z"/><rect x="608" y="256" width="66" height="44" rx="8"/><path d="M622 257c0-18 38-18 38 0" fill="none" stroke="#12332B" stroke-width="4"/><path d="M694 300v-8h70v8zM700 278v-20c0-6 4-8 8-8h42c8 0 10 4 10 10v32h-20c4-14 2-22-4-24h-20c-4 0-4 2-4 4v6z"/><circle cx="765" cy="262" r="9" fill="none" stroke="#12332B" stroke-width="4"/></g>
+    <g fill="#FFE9A3"><circle cx="626" cy="278" r="13"/><rect x="646" y="266" width="22" height="12"/></g>
+    <g fill="none" stroke="#12332B" stroke-width="3"><path d="M600 178v24M690 178v12"/></g><circle cx="600" cy="209" r="8" fill="#fff"/><circle cx="690" cy="197" r="8" fill="#fff"/>
+    <path d="M856 214l23-20 23 20" fill="none" stroke="#12332B" stroke-width="2.5"/><rect x="842" y="212" width="74" height="36" rx="3" fill="#12332B"/><text id="sign" x="879" y="237" text-anchor="middle" font-family="Solway" font-weight="800" font-size="19" fill="#fff">Hello</text>
+  </svg>
+</section>
+</main>
+
+<footer>
+  <p>Mendable is a made-up shop. The people, prices, jobs and repair counts are sample data for a design example, so please don’t treat them as repair or electrical safety advice.</p>
+  <p><a href="#top">Back to the shelf</a></p>
+</footer>
+
+<script>
+// ---------- What we know about each fault ----------
+// at: [x, y] as a percentage of the drawing. n/of: how many of the last few we mended.
+const THINGS = {
+  lamp: { name: "lamp", days: [3, 4, 5, 6], who: "Nesta", faults: [
+    { id: "flicker", say: "Flickers when I touch the switch", at: [43.5, 92.5], n: 41, of: 43, cost: "£18–£28", time: "Same day", why: "The switch is worn, or a wire has worked loose underneath. It’s a small job and we keep the common switches in a drawer." },
+    { id: "dead", say: "Won’t come on at all", at: [68, 42.5], n: 37, of: 40, cost: "£18–£34", time: "Same day", why: "If it isn’t the bulb it’s nearly always the holder, the switch or the fuse.", first: "a bulb you know works. It saves about one trip in five." },
+    { id: "flex", say: "The flex is frayed", at: [9, 97], n: 28, of: 28, cost: "£22–£30", time: "Same day", why: "We fit a new flex and plug and test the whole lamp. There’s fabric flex in nine colours if you’d like a change.", first: "nothing. Unplug it now and leave it unplugged." },
+    { id: "arm", say: "The arm won’t stay up", at: [19, 53.8], n: 17, of: 20, cost: "£26–£45", time: "About a week", why: "A tired spring or a stripped joint. We have a box of old lamps for parts, so tell us the make if you can find it." },
+    { id: "led", say: "It’s an LED lamp and the light has died", at: [57, 19], n: 9, of: 22, cost: "£35–£60", time: "1–2 weeks", why: "It depends how it was built. If the light is screwed in we can replace it. If it’s glued into the metal we usually can’t." } ] },
+  radio: { name: "radio", days: [4, 6], who: "Idris", faults: [
+    { id: "mute", say: "No sound and no light", at: [75, 55], n: 21, of: 27, cost: "£45–£90", time: "2–3 weeks", why: "Usually the power supply. Idris works through it stage by stage and rings you once the fault is found." },
+    { id: "hum", say: "Hums or buzzes", at: [32, 65], n: 26, of: 29, cost: "£55–£95", time: "2–3 weeks", why: "Old capacitors dry out and let the mains hum through. Fresh ones cure it, and the radio should be good for years." },
+    { id: "crackle", say: "Crackles when I turn it up", at: [66.5, 77], n: 33, of: 34, cost: "£24–£35", time: "About a week", why: "Dust in the volume control. A proper clean usually does it, and a new control if not." },
+    { id: "tuning", say: "The dial turns but the station doesn’t change", at: [82.7, 77], n: 12, of: 14, cost: "£38–£60", time: "1–2 weeks", why: "There’s a cord behind the dial, wound round a set of pulleys, and yours has slipped or snapped. It’s fiddly but very fixable." },
+    { id: "loft", say: "It’s been in a loft for years", at: [50, 35], n: 19, of: 26, cost: "£45–£110", time: "3 weeks or so", why: "We check the old parts and bring the power up slowly on the bench.", first: "nothing. Please don’t plug it in to see. That’s often what finishes them off." } ] },
+  kettle: { name: "kettle", days: [3, 4, 5, 6], who: "Nesta", faults: [
+    { id: "early", say: "Clicks off before it boils", at: [31, 78], n: 30, of: 32, cost: "£14–£20", time: "While you wait", why: "Limescale. It fools the thermostat into switching off early, and Eastmoor water is full of it.", first: "descaling it at home. Two rounds with citric acid may be all it needs." },
+    { id: "kdead", say: "Won’t switch on", at: [69.5, 85.5], n: 23, of: 30, cost: "£20–£32", time: "2–3 days", why: "Most often the switch, or burnt contacts where the kettle meets its stand. Bring the stand as well." },
+    { id: "loose", say: "The lid or handle is loose", at: [49.7, 40], n: 16, of: 19, cost: "£12–£24", time: "2–3 days", why: "A new pin, screw or hinge. If the plastic itself has snapped we can sometimes make a bracket.", first: "nothing with glue, please. It softens when the kettle boils." },
+    { id: "leak", say: "Leaks from underneath", at: [27, 96.5], n: 11, of: 21, cost: "£24–£38", time: "About a week", why: "If it’s the seal, we can change it. If the body has cracked, that’s the end of it, and we’ll show you the crack." },
+    { id: "trips", say: "Trips the electrics", at: [47, 89], n: 6, of: 23, cost: "£38–£55", time: "About a week", why: "The element has failed. A few unbolt, and those we can mend. On most jug kettles it’s sealed in, and a new kettle is cheaper.", first: "nothing. Unplug it and don’t use it again." } ] },
+  machine: { name: "sewing machine", days: [3, 5], who: "Marguerite", faults: [
+    { id: "jam", say: "Thread bunches up underneath", at: [39, 89], n: 44, of: 45, cost: "£48", time: "2–3 days", why: "That’s our standard service: clean, oil, set the tension and sew a test piece.", first: "threading it again with the presser foot up. It’s that more often than you’d think." },
+    { id: "skip", say: "Skips stitches", at: [26.6, 76], n: 38, of: 40, cost: "£48–£65", time: "2–3 days", why: "The needle and the hook have drifted out of step. We set the timing and check it on thick and thin cloth.", first: "a new needle, pushed right up. They’re 60p here." },
+    { id: "stiff", say: "Stiff, or won’t turn", at: [85.6, 45], n: 29, of: 33, cost: "£65–£95", time: "1–2 weeks", why: "Old oil sets like varnish. We strip it, clean it and oil it again. The older and heavier the machine, the better its chances." },
+    { id: "pedal", say: "The pedal does nothing, or it runs away", at: [95, 95], n: 18, of: 22, cost: "£42–£75", time: "About a week", why: "The controller in the pedal wears out. We rebuild it or fit a new one. Bring the pedal and every lead that came with it." },
+    { id: "grind", say: "Grinds or knocks", at: [47, 33], n: 10, of: 18, cost: "£80–£140", time: "2–4 weeks", why: "Probably a cracked gear. Metal ones we can match. Some plastic ones haven’t been made since the eighties, so we look before we promise." } ] }
+};
+const HOURS = { 3: [9.5, 17.5], 4: [9.5, 17.5], 5: [9.5, 17.5], 6: [9.5, 14] };
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+const $ = id => document.getElementById(id);
+const clock = h => `${((Math.floor(h) + 11) % 12) + 1}:${h % 1 ? "30" : "00"}`;
+const verdict = f => { const r = f.n / f.of; return r >= .9 ? "Almost certainly." : r >= .7 ? "Probably." : r >= .4 ? "Maybe." : "Probably not, sorry."; };
+const span = s => s.replace("–", " to ");
+
+/** Next day from the list with at least half an hour of opening left. */
+function nextDay(days, now = new Date()) {
+  const h = now.getHours() + now.getMinutes() / 60;
+  for (let i = 0; i < 8; i++) {
+    const d = (now.getDay() + i) % 7;
+    if (days.includes(d) && (i || h < HOURS[d][1] - .5)) return { d, i };
+  }
+}
+function whenText(days) {
+  const { d, i } = nextDay(days), [a, b] = HOURS[d];
+  if (!i) return `Today, until ${clock(b)}`;
+  return `${i === 1 ? "Tomorrow" : DAYS[d]}, ${clock(a)} to ${clock(b)}`;
+}
+
+let thing = "lamp";
+const chosen = { lamp: 0, radio: 0, kettle: 0, machine: 0 }; // remember the fault for each thing
+const el = key => document.querySelector(`[data-thing=${key}]`);
+
+function draw(rebuild) {
+  const t = THINGS[thing], f = t.faults[chosen[thing]];
+  document.querySelectorAll(".thing").forEach(n => {
+    const on = n.dataset.thing === thing;
+    n.classList.toggle("on", on);
+    n.querySelector(".pick").setAttribute("aria-pressed", on);
+    on ? n.dataset.fault = f.id : delete n.dataset.fault;
+  });
+  if (rebuild) {
+    $("ask").textContent = `What’s wrong with the ${t.name}?`;
+    $("faults").innerHTML = t.faults.map((x, i) => `<li><button data-i="${i}">${x.say}</button></li>`).join("");
+    // The same choices sit on the drawing for pointers. Keyboards and screen readers use the list.
+    el(thing).querySelector(".spots").innerHTML = t.faults.map((x, i) =>
+      `<button class="spot" data-i="${i}" tabindex="-1" aria-hidden="true" title="${x.say}" style="left:${x.at[0]}%;top:${x.at[1]}%"></button>`).join("");
+  }
+  document.querySelectorAll("#faults button, .on .spot").forEach(b => b.setAttribute("aria-pressed", +b.dataset.i === chosen[thing]));
+  $("verdict").textContent = verdict(f);
+  $("count").textContent = f.n === f.of ? `We’ve mended all ${f.of} we’ve had in with this.` : `We mended ${f.n} of the last ${f.of} that came in with this.`;
+  $("cost").textContent = span(f.cost); $("time").textContent = span(f.time); $("day").textContent = whenText(t.days);
+  $("why").textContent = f.why;
+  $("first").innerHTML = f.first ? `<b>Before you come, try</b> ${f.first}`.replace("try</b> nothing.", "do nothing.</b>").replace("try</b> nothing with glue, please.", "don’t glue it.</b>") : "";
+  $("facts").hidden = $("keep").hidden = false;
+  $("copied").textContent = "";
+  lead();
+}
+
+// ---------- The flex from the fault to the ticket ----------
+function lead() {
+  const box = $("checker").getBoundingClientRect();
+  const spot = document.querySelector(".on .spot[aria-pressed=true]").getBoundingClientRect();
+  const tick = $("ticket").getBoundingClientRect();
+  const x0 = spot.left + spot.width / 2 - box.left, y0 = spot.top + spot.height / 2 - box.top;
+  const narrow = innerWidth <= 820;
+  const x1 = tick.left - box.left + (narrow ? tick.width - 52 : Math.min(tick.width * .82, tick.width - 60)), y1 = tick.top - box.top - 2;
+  const shelf = document.querySelector(".shelf").getBoundingClientRect();
+  // Run along just under the shelf on wide screens, down the right-hand edge on narrow ones.
+  const run = shelf.bottom - box.top + (narrow ? 17 : 73), side = box.width - 11;
+  const bend = (pts, r = 16) => pts.reduce((d, p, i) => {
+    if (!i) return `M${p}`;
+    if (i === pts.length - 1) return `${d}L${p}`;
+    const a = pts[i - 1], c = pts[i + 1], la = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, lc = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1;
+    const k = Math.min(r, la / 2, lc / 2);
+    return `${d}L${p[0] + (a[0] - p[0]) * k / la} ${p[1] + (a[1] - p[1]) * k / la}Q${p} ${p[0] + (c[0] - p[0]) * k / lc} ${p[1] + (c[1] - p[1]) * k / lc}`;
+  }, "");
+  const pts = narrow ? [[x0, y0], [x0, run], [side, run], [side, y1 - 52], [x1, y1 - 52], [x1, y1 - 26]] : [[x0, y0], [x0, run], [x1, run], [x1, y1 - 26]];
+  $("lead").setAttribute("d", bend(pts)); $("lead-shadow").setAttribute("d", bend(pts));
+  $("plug").setAttribute("transform", `translate(${x1} ${y1 - 4})`);
+}
+
+/** Keep the flex attached while the chosen object grows. */
+function follow(until) { lead(); if (performance.now() < until) requestAnimationFrame(() => follow(until)); }
+
+$("shelf").addEventListener("click", e => {
+  const spot = e.target.closest(".spot"), pick = e.target.closest(".pick"), fig = e.target.closest(".thing");
+  if (spot) { chosen[thing] = +spot.dataset.i; draw(); }
+  else if (pick && fig.dataset.thing !== thing) { thing = fig.dataset.thing; draw(true); follow(performance.now() + 450); }
+});
+$("faults").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { chosen[thing] = +b.dataset.i; draw(); } });
+
+$("copy").addEventListener("click", async () => {
+  const t = THINGS[thing], f = t.faults[chosen[thing]];
+  const text = `Mendable, 14 Tanner’s Row, Eastmoor. 01632 960148\nMy ${t.name}: ${f.say}\nCan it be mended? ${verdict(f)} ${$("count").textContent}\nUsually ${f.cost}, ${f.time.toLowerCase()}. £8 to look, off the bill if it’s mended.\nBest day: ${whenText(t.days)} (${t.who} is in)`;
+  try { await navigator.clipboard.writeText(text); $("copied").textContent = "Copied. Paste it into a message or your notes."; }
+  catch { // clipboard blocked: select a visible copy instead
+    const o = $("copied"); o.innerText = text; const r = document.createRange(); r.selectNodeContents(o);
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+  }
+});
+
+// ---------- Open or shut, by the visitor's own clock ----------
+function openSign() {
+  const now = new Date(), d = now.getDay(), h = now.getHours() + now.getMinutes() / 60, o = HOURS[d];
+  const open = o && h >= o[0] && h < o[1];
+  const n = nextDay([3, 4, 5, 6], now), later = o && h < o[0];
+  $("open").textContent = open ? `Open now, until ${clock(o[1])}` : `Shut now. Open ${later ? "today" : n.i === 1 ? "tomorrow" : DAYS[n.d]} at 9:30`;
+  $("sign").textContent = open ? "Open" : "Shut";
+  document.querySelectorAll("thead th").forEach(t => t.classList.toggle("today", +t.dataset.d === d));
+}
+
+draw(true); openSign();
+setInterval(openSign, 60000);
+new ResizeObserver(lead).observe($("shelf"));
+new ResizeObserver(lead).observe($("ticket"));
+document.fonts.ready.then(lead);
+</script>
+</body>
+</html>

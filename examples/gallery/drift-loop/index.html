@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift Loop, a four-loop tape instrument</title>
+<style>
+/* The idea: four belts of tape share one wheel. Every belt moves at the same speed, so a
+   longer belt takes longer to come round. The distance you see is the length you hear. */
+@font-face { font-family: Anybody; src: url(fonts/Anybody.woff2) format("woff2"); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+:root {
+  --pink: #F2A9B4;
+  --oxide: #2E1410;     /* panel and text; also the darkest tape */
+  --oxide-2: #4A241B;
+  --cream: #FFF1E6;     /* signal: waveforms, keys, whatever is live */
+  --dust: #E3B9B4;      /* secondary text on oxide, 9.6:1 */
+  --rec: #C3121F;       /* recording and Stop, nothing else */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--pink); color: var(--oxide); font: 500 .9375rem/1.35 Anybody, "Arial Black", sans-serif; font-stretch: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 660px; }
+h1, h2, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--oxide); outline-offset: 3px; }
+.panel :focus-visible { outline-color: var(--cream); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- board ---------- */
+.board { position: relative; overflow: hidden; min-height: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+h1 { position: absolute; left: 1.75rem; top: 1.35rem; font-weight: 800; font-stretch: 150%; font-size: 1.75rem; line-height: 1; letter-spacing: -.03em; }
+.repeat { position: absolute; right: 1.75rem; top: 1.35rem; text-align: right; font-weight: 600; }
+.repeat strong { display: block; font-weight: 800; font-stretch: 150%; font-size: 1.75rem; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.hint { position: absolute; left: 1.75rem; top: 3.7rem; max-width: 15.5rem; font-weight: 600; }
+.peg { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--oxide); color: var(--cream); display: grid; place-items: center; font-weight: 800; font-stretch: 130%; font-size: 1.375rem; cursor: grab; touch-action: none; user-select: none; transition: background .12s ease-out, color .12s ease-out; }
+.peg:active { cursor: grabbing; }
+.peg.on { background: var(--cream); color: var(--oxide); box-shadow: 0 0 0 5px var(--oxide); }
+.peg.live { background: var(--rec); color: #fff; }
+.peg:focus-visible { outline-offset: 8px; }
+.tag { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 1.0625rem; line-height: 1.15; text-align: center; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.tag small { display: block; font-size: .8125rem; font-weight: 600; }
+.wheel { position: absolute; border-radius: 50%; cursor: grab; touch-action: none; transform: translate(-50%, -50%); }
+.wheel:active { cursor: grabbing; }
+.go { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); background: var(--oxide); color: #fff; font-weight: 800; font-stretch: 125%; font-size: 1.125rem; transition: background .15s ease-out; box-shadow: 0 0 0 4px #FFF9F4; }
+.go:hover { background: #000; }
+.running .go { background: var(--rec); }
+.running .go:hover { background: #9C0C17; }
+
+/* ---------- panel ---------- */
+.panel { background: var(--oxide); color: var(--cream); display: grid; grid-template-columns: 21rem minmax(0, 1fr) 19rem; gap: 2.25rem; padding: 1.15rem 1.75rem 1.35rem; }
+.panel h2 { font-weight: 800; font-stretch: 130%; font-size: 1.125rem; line-height: 1.2; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 2.25rem; margin-bottom: .7rem; gap: .75rem; }
+.btns { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: .8rem; }
+.b { background: var(--oxide-2); min-height: 2.4rem; padding: .25rem .5rem; border-radius: 3px; font-weight: 650; text-align: center; }
+.b:hover { background: #65382C; }
+.b[aria-pressed=true] { background: var(--cream); color: var(--oxide); }
+.b[aria-disabled=true] { color: #B08A83; background: none; box-shadow: inset 0 0 0 1px var(--oxide-2); }
+.btns .b { grid-column: span 2; }
+.btns .rec { grid-column: span 3; }
+.btns .wide { grid-column: span 3; }
+.rec::before { content: ""; display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: #FF5A5F; margin-right: .45em; }
+.rec[aria-pressed=true] { background: var(--rec); color: #fff; }
+.rec[aria-pressed=true]::before { background: #fff; border-radius: 1px; }
+.step { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.step output { min-width: 4.1rem; text-align: center; }
+.step .b { width: 2.4rem; font-size: 2rem; font-weight: 500; line-height: 1; padding: 0 0 .2em; }
+.seg { display: flex; gap: 3px; }
+.seg .b { flex: 1; padding-inline: .75rem; }
+.row { display: grid; grid-template-columns: 4.1rem 1fr; align-items: center; gap: .75rem; min-height: 1.85rem; color: var(--dust); font-weight: 600; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 1.75rem; margin: 0; background: linear-gradient(#7A4A3C, #7A4A3C) center / 100% 4px no-repeat; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; border-radius: 3px; background: var(--cream); border: 0; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 24px; border-radius: 3px; background: var(--cream); border: 0; }
+.keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; height: 7.4rem; }
+.key { background: var(--cream); color: var(--oxide); border-radius: 3px 3px 7px 7px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: .55rem; font-weight: 800; font-stretch: 120%; font-size: 1.1875rem; line-height: 1.1; touch-action: none; user-select: none; box-shadow: 0 5px 0 #C99C93; transition: transform .06s; }
+.key small { font-size: .8125rem; font-weight: 600; font-stretch: 100%; color: #7A4438; }
+.key.down { transform: translateY(5px); box-shadow: none; background: #fff; }
+.machine .seg { margin-bottom: .6rem; }
+.bar { display: none; }
+#error { position: absolute; left: 50%; top: 1rem; transform: translateX(-50%); background: var(--cream); padding: .6rem 1rem; max-width: 30rem; z-index: 5; }
+
+@media (max-width: 1120px) and (min-width: 821px) {
+  .panel { grid-template-columns: 1fr 1fr; gap: 1rem 2rem; }
+  .play { grid-column: 1 / -1; grid-row: 1; }
+  .keys { height: 5rem; }
+  body { min-height: 820px; }
+}
+@media (max-width: 820px) {
+  body { display: block; height: auto; }
+  .board { height: clamp(430px, 66svh, 640px); }
+  h1 { left: 1.1rem; top: 1rem; font-size: 1.25rem; }
+  .repeat { right: 1.1rem; top: 1rem; font-size: .8125rem; line-height: 1.2; max-width: 9.5rem; }
+  .repeat strong { font-size: 1.125rem; }
+  .hint { display: none; }
+  .peg { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+  .tag { font-size: .9375rem; }
+  .go { font-size: .875rem; font-stretch: 100%; }
+  .panel { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding: 1.1rem 1.1rem 5.5rem; }
+  .play { order: -1; }
+  .b { min-height: 2.75rem; }
+  .keys { height: 6.5rem; gap: 4px; }
+  .key small { display: none; }
+  .row { min-height: 2.5rem; }
+  /* Stop never scrolls out of reach */
+  .running.away .bar { display: block; position: fixed; inset: auto 1.1rem calc(.9rem + env(safe-area-inset-bottom)); z-index: 6; }
+  .bar button { width: 100%; min-height: 3.1rem; background: var(--rec); color: #fff; font-weight: 800; font-stretch: 125%; border-radius: 4px; box-shadow: 0 0 0 4px var(--oxide); }
+}
+@media (max-width: 370px) { .key { font-size: .9375rem; font-stretch: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="board" id="board" aria-label="Tape loops">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <h1>Drift Loop</h1>
+  <p class="repeat"><span id="rep-a"></span><strong id="rep-b"></strong></p>
+  <p class="hint" id="hint">Drag a peg out for a longer loop, or across to move it left and right. Grab the wheel to bend the tape.</p>
+  <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Tape speed" aria-valuemin="-200" aria-valuemax="200"></div>
+  <button class="go" id="go">Start</button>
+  <div id="pegs"></div>
+  <p id="error" role="alert" hidden></p>
+</main>
+
+<div class="panel">
+  <section aria-labelledby="loop-name">
+    <div class="top"><h2 id="loop-name">Loop 1</h2>
+      <div class="step"><button class="b" id="shorter" aria-label="Shorter by a tenth of a second">−</button><output id="len" aria-live="off"></output><button class="b" id="longer" aria-label="Longer by a tenth of a second">+</button></div></div>
+    <div class="btns">
+      <button class="b rec" id="rec" aria-pressed="false" title="R">Record</button>
+      <button class="b wide" id="fresh" title="N">New phrase</button>
+      <button class="b" id="mute" aria-pressed="false" title="M">Mute</button>
+      <button class="b" id="wipe" title="W">Wipe</button>
+      <button class="b" id="undo" title="U" aria-disabled="true">Undo</button>
+    </div>
+    <label class="row">Level<input type="range" id="level" min="0" max="100"></label>
+  </section>
+
+  <section class="play" aria-labelledby="play-h">
+    <div class="top"><h2 id="play-h">Play</h2>
+      <div class="seg" role="group" aria-label="Voice" id="voices"><button class="b" data-v="bell">Bell</button><button class="b" data-v="reed">Reed</button><button class="b" data-v="breath">Breath</button></div></div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section class="machine" aria-labelledby="mach-h">
+    <div class="top"><h2 id="mach-h">Tape speed</h2><button class="b" id="back" aria-pressed="false">Backwards</button></div>
+    <div class="seg" role="group" aria-label="Tape speed" id="speeds"><button class="b" data-s=".5">Half</button><button class="b" data-s="1">Normal</button><button class="b" data-s="2">Double</button></div>
+    <label class="row" title="Each time the tape passes the head it loses a little treble and level">Wear<input type="range" id="wear" min="0" max="100" value="0"></label>
+    <label class="row">Room<input type="range" id="room" min="0" max="100" value="38"></label>
+    <label class="row">Volume<input type="range" id="vol" min="0" max="100" value="75"></label>
+  </section>
+</div>
+<div class="bar"><button id="stop2">Stop</button></div>
+<p class="sr" role="status" id="say"></p>
+
+<script>
+"use strict";
+/* ======================================================================
+   1. The tape machine. This function is self-contained because it runs in
+      an AudioWorklet. The page also uses its voices to draw new phrases.
+   ====================================================================== */
+function makeMachine(sr) {
+  const TAPE = 44100, MAX = Math.ceil(14.1 * TAPE), BIN = 441; // tape rate, longest loop, 10 ms per drawn bar
+  const TAU = Math.PI * 2;
+
+  /** One sample of a voice, t seconds in. n.off is when the key was let go. */
+  function sample(n, t, dt) {
+    const f = n.f, gone = t - n.off;
+    if (n.v === "bell") {
+      if (t > 5) { n.dead = true; return 0; }
+      return Math.min(1, t * 400) * Math.exp(-t * 1.35) * .5 * Math.sin(TAU * f * t + 1.9 * Math.exp(-t * 3.2) * Math.sin(TAU * f * 2.756 * t));
+    }
+    const attack = n.v === "reed" ? .14 : .45, release = n.v === "reed" ? .55 : 1.3;
+    let e = Math.min(1, t / attack);
+    if (gone > 0) { e *= Math.max(0, 1 - gone / release); if (gone > release) n.dead = true; }
+    e *= e;
+    if (n.v === "reed") {
+      const p = TAU * f * t + .05 * Math.sin(TAU * 4.6 * t);
+      return e * .24 * (Math.sin(p) + .52 * Math.sin(2 * p) + .3 * Math.sin(3 * p) + .1 * Math.sin(5 * p)) * (1 + .1 * Math.sin(TAU * 3.1 * t));
+    }
+    // breath: noise through a narrow resonator, with a faint tone inside it
+    const r = Math.exp(-TAU * 9 * dt), y = (Math.random() * 2 - 1) * .0034 + 2 * r * Math.cos(TAU * f * dt) * (n.y1 || 0) - r * r * (n.y2 || 0);
+    n.y2 = n.y1 || 0; n.y1 = y;
+    return e * (y * .3 * Math.min(1, f / 300) + .06 * Math.sin(TAU * f * t));
+  }
+
+  /** Print notes [voice, hz, start, hold] on a blank loop. Tails wrap past the splice. */
+  function phrase(notes, seconds) {
+    const len = Math.round(seconds * TAPE), out = new Float32Array(MAX); let peak = 0;
+    for (const [v, f, start, hold] of notes) {
+      const n = { v, f, off: hold }, at = Math.round(start * TAPE);
+      for (let i = 0; !n.dead && i < 9 * TAPE; i++) out[(at + i) % len] += sample(n, i / TAPE, 1 / TAPE);
+    }
+    for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(out[i]));
+    if (peak) for (let i = 0; i < len; i++) out[i] *= .72 / peak;
+    return out;
+  }
+
+  const loops = [0, 1, 2, 3].map(() => ({ buf: new Float32Array(MAX), undo: null, len: TAPE * 8, pos: 0, gain: 0, level: .8, mute: false, pan: 0, panNow: 0, rec: false, recNow: 0, lp: 0, meter: 0, bin: -1, top: 0 }));
+  let notes = [], rate = 0, target = 0, slew = .3, wear = 0, marks = [];
+
+  function handle(m) {
+    const l = loops[m.i];
+    switch (m.do) {
+      case "speed": target = m.to; slew = m.slew; break;
+      case "note": notes.push({ id: m.id, v: m.v, f: m.f, t: 0, off: Infinity }); if (notes.length > 14) notes.shift(); break;
+      case "off": for (const n of notes) if (n.id === m.id && n.off === Infinity) n.off = n.t; break;
+      case "quiet": notes = []; break;
+      case "wear": wear = m.to; break;
+      case "len": l.len = Math.round(m.to * TAPE); l.pos %= l.len; break;
+      case "pan": l.pan = m.to; break;
+      case "level": l.level = m.to; break;
+      case "mute": l.mute = m.to; break;
+      case "rec": l.rec = m.to; break;
+      case "snap": l.undo = l.buf.slice(); break;
+      case "fill": l.buf = m.data || new Float32Array(MAX); break;
+      case "undo": if (l.undo) [l.buf, l.undo] = [l.undo, l.buf]; break;
+    }
+  }
+
+  function render(L, R) {
+    const dt = 1 / sr, k = 1 - Math.exp(-dt / slew), smooth = 1 - Math.exp(-dt / .012);
+    for (let s = 0; s < L.length; s++) {
+      rate += (target - rate) * k;
+      let live = 0;
+      for (const n of notes) { live += sample(n, n.t, dt); n.t += dt; }
+      let left = live * .5, right = live * .5;
+      for (let q = 0; q < 4; q++) {
+        const l = loops[q];
+        l.gain += ((l.mute ? 0 : l.level) - l.gain) * smooth;
+        l.recNow += ((l.rec ? 1 : 0) - l.recNow) * smooth;
+        l.panNow += (l.pan - l.panNow) * smooth;
+        // play head
+        const a = Math.floor(l.pos), f = l.pos - a, b = a + 1 < l.len ? a + 1 : 0;
+        const near = Math.min(l.pos, l.len - l.pos) / 220;             // 5 ms dip hides the join
+        const x = (l.buf[a] + (l.buf[b] - l.buf[a]) * f) * Math.min(1, near) * Math.min(1, Math.abs(rate) * 12);
+        l.meter = Math.max(l.meter * .9997, Math.abs(x) * l.gain);
+        const p = (l.panNow + 1) * Math.PI / 4, y = x * l.gain;
+        left += y * Math.cos(p); right += y * Math.sin(p);
+        // move the tape, then write to every sample that went past
+        const next = l.pos + rate * TAPE / sr, dir = rate < 0 ? -1 : 1;
+        if (l.recNow > .001 || wear) {
+          for (let i = Math.floor(l.pos), end = Math.floor(next); i !== end; i += dir) {
+            const at = ((i % l.len) + l.len) % l.len; let v = l.buf[at];
+            if (wear) { l.lp += (v - l.lp) * .22; v = (v + (l.lp - v) * wear * .5) * (1 - wear * .22); }
+            v += live * l.recNow; l.buf[at] = v > 1 ? 1 : v < -1 ? -1 : v;
+            const bin = Math.floor(at / BIN);
+            if (bin !== l.bin) { if (l.bin >= 0) marks.push(q, l.bin, l.top); l.bin = bin; l.top = 0; }
+            if (Math.abs(v) > l.top) l.top = Math.abs(v);
+          }
+        }
+        l.pos = ((next % l.len) + l.len) % l.len;
+      }
+      L[s] = left; R[s] = right;
+    }
+    if (notes.some(n => n.dead)) notes = notes.filter(n => !n.dead);
+  }
+  const report = () => { const m = marks; marks = []; return { pos: loops.map(l => l.pos / TAPE), meter: loops.map(l => l.meter), rate, marks: m }; };
+  return { handle, render, report, phrase, BIN };
+}
+
+/* ======================================================================
+   2. State and sound
+   ====================================================================== */
+const $ = id => document.getElementById(id);
+const studio = makeMachine(44100);           // used only to print phrases, never heard directly
+const MAX_S = 14;
+const NOTES = [["D3", 146.83], ["G3", 196], ["A3", 220], ["C4", 261.63], ["D4", 293.66], ["F4", 349.23], ["G4", 392], ["A4", 440]];
+const LETTERS = "asdfghjk";
+const TAPES = ["#5A2A1B", "#2B1713", "#7B4128", "#43192A"];  // four stocks of oxide
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+const loops = [
+  { s: 8.9,  angle: 212, notes: [["reed", 146.83, .3, 2.4], ["reed", 220, 4.6, 1.5]] },
+  { s: 11.3, angle: -17, notes: [["bell", 440, .5, 0], ["bell", 349.23, 2.1, 0], ["bell", 587.33, 5.8, 0], ["bell", 392, 8.4, 0]] },
+  { s: 13.7, angle: 157, notes: [["breath", 293.66, 1, 2.2], ["breath", 392, 7.2, 2.6]] },
+  { s: 10.1, angle: 25,  notes: null }
+].map((l, i) => ({ ...l, i, a: l.angle * Math.PI / 180, level: .8, mute: false, rec: false, peaks: new Float32Array(1410), saved: null, pos: 0, meter: 0 }));
+
+let ctx, node, master, wet, ready, queue = [], running = false, motor = 1, dir = 1, chosen = 0, voice = "bell", heard = { at: 0, rate: 0 }, halt;
+const post = (m, transfer) => node ? node.port.postMessage(m, transfer || []) : queue.push(m);
+
+function peaksOf(data) {
+  const p = new Float32Array(1410);
+  for (let i = 0; i < data.length; i++) { const b = i / 441 | 0, v = Math.abs(data[i]); if (v > p[b]) p[b] = v; }
+  return p;
+}
+function print(l, notes) {
+  const data = studio.phrase(notes, l.s);
+  l.peaks = peaksOf(data); post({ do: "fill", i: l.i, data });
+}
+
+/** Nothing here runs until someone presses Start, Record or a key. */
+function power() {
+  return ready ||= (async () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error("no Web Audio");
+    ctx = new AC({ latencyHint: "interactive" });
+    ctx.resume();
+    const src = `const makeMachine = ${makeMachine};
+      registerProcessor("tape", class extends AudioWorkletProcessor {
+        constructor() { super(); this.m = makeMachine(sampleRate); this.n = 0; this.port.onmessage = e => this.m.handle(e.data); }
+        process(_, [out]) { this.m.render(out[0], out[1]); if (++this.n % 10 === 0) this.port.postMessage(this.m.report()); return true; }
+      });`;
+    try {
+      // A data: URL, because Chrome refuses blob: worklets when the page is opened from disk.
+      await ctx.audioWorklet.addModule("data:text/javascript;charset=utf-8," + encodeURIComponent(src));
+      node = new AudioWorkletNode(ctx, "tape", { numberOfInputs: 0, outputChannelCount: [2] });
+      node.port.onmessage = e => hear(e.data);
+    } catch { // older browsers: same machine on the main thread
+      const m = makeMachine(ctx.sampleRate), sp = ctx.createScriptProcessor(2048, 1, 2);
+      sp.onaudioprocess = e => { m.render(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1)); hear(m.report()); };
+      sp.port = { postMessage: d => m.handle(d) }; node = sp;
+    }
+    const room = ctx.createConvolver(), ir = ctx.createBuffer(2, ctx.sampleRate * 3.2, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / d.length; lp += (Math.random() * 2 - 1 - lp) * (.5 - .42 * t); d[i] = lp * (1 - t) ** 3.2; } }
+    room.buffer = ir; wet = ctx.createGain(); master = ctx.createGain(); master.gain.value = 0;
+    const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -9; limit.ratio.value = 12; limit.attack.value = .004;
+    node.connect(master); node.connect(room); room.connect(wet); wet.connect(master); master.connect(limit); limit.connect(ctx.destination);
+    window.driftOut = { ctx, limit }; // handy for checking the output from the console
+    queue.forEach(m => node.port.postMessage(m)); queue = [];
+    setRoom();
+  })().catch(e => { ready = null; $("error").hidden = false; $("error").textContent = "This browser wouldn’t start its audio, so the tape can’t play. Try again, or open the page in a current Chrome, Firefox or Safari."; throw e; });
+}
+const setRoom = () => wet && wet.gain.setTargetAtTime(($("room").value / 100) ** 1.5 * 1.5, ctx.currentTime, .05);
+const open = (v = ($("vol").value / 100) ** 1.6 * 1.5) => { clearTimeout(halt); ctx.resume(); master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(v, ctx.currentTime, .03); };
+
+function hear(r) {
+  heard = { at: performance.now(), rate: r.rate };
+  r.pos.forEach((p, i) => { loops[i].pos = p; loops[i].meter = r.meter[i]; });
+  for (let k = 0; k < r.marks.length; k += 3) loops[r.marks[k]].peaks[r.marks[k + 1]] = r.marks[k + 2];
+}
+
+async function start() {
+  running = true; ui();
+  try { await power(); } catch { running = false; ui(); return; }
+  if (!running) return;
+  open(); drive(.3); say("Tape running");
+}
+/** The tape slows, the output closes within half a second and the audio engine is put to sleep. */
+function stop() {
+  if (!running && !ctx) return;
+  running = false; loops.forEach(l => setRec(l, false)); held.clear();
+  document.querySelectorAll(".key.down").forEach(k => k.classList.remove("down"));
+  if (ctx) { post({ do: "speed", to: 0, slew: .12 }); post({ do: "quiet" }); master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime + .12, .07); clearTimeout(halt); halt = setTimeout(() => { ctx.suspend(); heard.rate = 0; loops.forEach(l => l.meter = 0); }, 800); }
+  ui(); say("Stopped");
+}
+const drive = slew => running && post({ do: "speed", to: motor * dir, slew });
+const say = t => $("say").textContent = t;
+
+/* ---------- loop actions ---------- */
+const snap = l => { l.saved = l.peaks.slice(); post({ do: "snap", i: l.i }); };
+function setRec(l, on) {
+  if (l.rec === on) return;
+  if (on) { loops.forEach(o => setRec(o, false)); snap(l); }
+  l.rec = on; post({ do: "rec", i: l.i, to: on });
+}
+const acts = {
+  rec() { const l = loops[chosen]; setRec(l, !l.rec); if (l.rec && !running) start(); say(l.rec ? `Recording on loop ${chosen + 1}. Play the keys.` : "Recording off"); },
+  fresh() {
+    const l = loops[chosen]; setRec(l, false); snap(l);
+    const n = voice === "bell" ? 3 + Math.random() * 3 | 0 : 2 + Math.random() * 2 | 0, gap = l.s / n;
+    let at = Math.random() * NOTES.length | 0; const notes = [];
+    for (let k = 0; k < n; k++) {  // small steps with an occasional leap
+      notes.push([voice, NOTES[at][1], k * gap + Math.random() * gap * .4, voice === "bell" ? 0 : gap * .45]);
+      at = Math.max(0, Math.min(7, at + (Math.random() < .5 ? -1 : 1) * (Math.random() < .25 ? 3 : 1 + (Math.random() * 2 | 0))));
+    }
+    print(l, notes); say(`New ${voice} phrase on loop ${chosen + 1}`);
+  },
+  mute() { const l = loops[chosen]; l.mute = !l.mute; post({ do: "mute", i: l.i, to: l.mute }); },
+  wipe() { const l = loops[chosen]; setRec(l, false); snap(l); l.peaks = new Float32Array(1410); post({ do: "fill", i: l.i }); say(`Loop ${chosen + 1} wiped. Undo brings it back.`); },
+  undo() { const l = loops[chosen]; if (!l.saved) return; setRec(l, false); [l.peaks, l.saved] = [l.saved, l.peaks]; post({ do: "undo", i: l.i }); say("Undone"); }
+};
+for (const k in acts) $(k).onclick = () => { acts[k](); ui(); };
+
+/* ======================================================================
+   3. Geometry. Seconds are the truth; a peg's distance is worked out from them.
+   ====================================================================== */
+const canvas = $("c"), g = canvas.getContext("2d");
+let W, H, far, cx, cy, small, pps, tapeW, hub, disc;  // pps: pixels of tape per second
+const rp = () => small ? 12 : 17, R = i => disc + (i + .5) * (tapeW + 2) + 5;
+/** Belt round the wheel (radius r) and a peg (radius p) at distance d. */
+function belt(r, p, d) { const phi = Math.acos((r - p) / d), t = Math.sqrt(d * d - (r - p) ** 2); return { phi, t, L: 2 * t + 2 * p * phi + 2 * r * (Math.PI - phi) }; }
+function reach(i, s) { let lo = R(i), hi = 3000; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; belt(R(i), rp(), m).L < s * pps ? lo = m : hi = m; } return lo; }
+const pad = () => small ? { x: 34, t: 116, b: 70 } : { x: 60, t: 84, b: 92 };
+/** Highest a peg may go at x, leaving the words in the top corners readable. */
+const ceiling = x => small ? pad().t : x < 325 ? 236 : x > W - 320 ? 176 : pad().t;
+const inside = (x, y) => { const p = pad(); return x >= p.x - 1 && x <= W - p.x + 1 && y >= ceiling(x) - 1 && y <= H - p.b + 1; };
+/** Keep the length; swing the peg to the nearest angle where it fits on the board. */
+function place(l) {
+  const d = Math.max(reach(l.i, l.s), near());
+  for (let k = 0; k <= 180; k++) for (const sgn of [1, -1]) {
+    const a = l.a + sgn * k * Math.PI / 180, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+    if (inside(x, y)) { l.at = a; l.d = d; l.x = x; l.y = y; return; }
+  }
+  l.at = l.a; l.d = d; l.x = cx + Math.cos(l.a) * d; l.y = cy + Math.sin(l.a) * d;
+}
+function layout() {
+  const r = $("board").getBoundingClientRect(); W = r.width; H = r.height; small = innerWidth <= 820;
+  const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = W * dpr; canvas.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  tapeW = small ? 9 : 17; hub = small ? 32 : 50; disc = small ? 45 : Math.min(92, H * .165);
+  const p = pad(); cx = W / 2; cy = small ? (p.t + H - p.b) / 2 : H / 2;
+  far = Math.min(small ? Math.hypot(cx - p.x, cy - p.t) * .95 : cx - p.x, 620);
+  pps = belt(R(2), rp(), far).L / MAX_S;
+  loops.forEach(l => { if (small !== layout.was) l.a = small ? [235, -55, 125, 55][l.i] * Math.PI / 180 : l.angle * Math.PI / 180; place(l); });
+  layout.was = small;
+  for (const [el, s] of [["wheel", 2 * (R(3) + tapeW)], ["go", hub * 2]]) Object.assign($(el).style, { left: cx + "px", top: cy + "px", width: s + "px", height: s + "px" });
+  ui();
+}
+/** Point, and outward normal, at distance a round the belt from the head. */
+function along(l, b, a, out) {
+  const r = R(l.i), p = rp(), th = l.at; let ang, ox = cx, oy = cy, rad = r, slide = 0;
+  const s1 = p * b.phi, s2 = s1 + b.t, s3 = s2 + r * 2 * (Math.PI - b.phi), s4 = s3 + b.t;
+  if (a < s1) { ang = th + a / p; ox = l.x; oy = l.y; rad = p; }
+  else if (a < s2) { ang = th + b.phi; ox = l.x; oy = l.y; rad = p; slide = a - s1; }
+  else if (a < s3) ang = th + b.phi + (a - s2) / r;
+  else if (a < s4) { ang = th - b.phi; slide = a - s3; }
+  else { ang = th - b.phi + (a - s4) / p; ox = l.x; oy = l.y; rad = p; }
+  const nx = Math.cos(ang), ny = Math.sin(ang);
+  out[0] = ox + nx * rad - ny * slide; out[1] = oy + ny * rad + nx * slide; out[2] = nx; out[3] = ny;
+}
+
+/* ======================================================================
+   4. Drawing
+   ====================================================================== */
+let spin = 0, last = 0; const P = [0, 0, 0, 0];
+function strand(l, b) { // the belt as a real path, so it stays smooth
+  const p = rp(), r = R(l.i), th = l.at; g.beginPath();
+  g.arc(l.x, l.y, p, th - b.phi, th + b.phi); g.arc(cx, cy, r, th + b.phi, th - b.phi + Math.PI * 2); g.closePath();
+}
+function draw(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const ahead = running || heard.rate ? Math.min(.15, (now - heard.at) / 1000) * heard.rate : 0;
+  if (!still.matches) spin += heard.rate * pps / R(1.5) * dt;
+  g.clearRect(0, 0, W, H);
+  const edge = R(3) + tapeW;
+  g.fillStyle = "rgba(46,20,16,.2)"; g.beginPath(); g.arc(cx, cy + 9, edge, 0, 7); g.fill();
+  g.fillStyle = "#1E0D0A"; g.beginPath(); g.arc(cx, cy, edge, 0, 7); g.fill();
+
+  for (let i = 3; i >= 0; i--) {
+    const l = loops[i], b = belt(R(i), rp(), l.d);
+    g.globalAlpha = 1; g.lineWidth = tapeW; g.lineJoin = "round";
+    g.save(); g.translate(0, 7); strand(l, b); g.strokeStyle = "rgba(46,20,16,.17)"; g.stroke(); g.restore();
+    strand(l, b); g.strokeStyle = TAPES[i]; g.stroke();
+    // signal: what is printed on the tape, moving with it
+    const secs = l.s, pxs = b.L / secs, pos = still.matches ? 0 : l.pos + ahead, half = tapeW * .43, step = small ? 3 : 4;
+    g.strokeStyle = l.mute ? "rgba(255,241,230,.32)" : "#FFF1E6"; g.lineWidth = small ? 1.7 : 2.4; g.beginPath();
+    const n = Math.floor(b.L / step), first = (pos * pxs) % step; // bars are fixed to the tape, so they don't shimmer
+    for (let k = 0; k < n; k++) {
+      const a = k * step + first; let t = (pos - a / pxs) % secs; if (t < 0) t += secs;
+      const c = t * 100 | 0, h = Math.min(1, Math.max(l.peaks[c], l.peaks[c + 1] || 0, l.peaks[c + 2] || 0) ** .75 * 1.25) * half;
+      if (h < .5) continue;
+      along(l, b, a, P); g.moveTo(P[0] - P[2] * h, P[1] - P[3] * h); g.lineTo(P[0] + P[2] * h, P[1] + P[3] * h);
+    }
+    g.stroke();
+    // splice
+    let a = (pos % secs) * pxs; if (a < 0) a += b.L; along(l, b, a, P);
+    g.save(); g.translate(P[0], P[1]); g.rotate(Math.atan2(P[3], P[2])); g.fillStyle = "#fff"; g.beginPath();
+    g.moveTo(-tapeW / 2, -8); g.lineTo(tapeW / 2, -3); g.lineTo(tapeW / 2, 8); g.lineTo(-tapeW / 2, 3); g.fill(); g.restore();
+    if (still.matches) { along(l, b, b.L - ((l.pos % secs) * pxs || .01), P); g.fillStyle = "#fff"; g.beginPath(); g.arc(P[0], P[1], tapeW * .62, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = "#2E1410"; g.stroke(); }
+    // head: sits against the tape at the far side of the peg and opens with the level
+    const u = Math.cos(l.at), v = Math.sin(l.at), hx = l.x + u * (rp() + tapeW / 2 + 1), hy = l.y + v * (rp() + tapeW / 2 + 1);
+    g.save(); g.translate(hx, hy); g.rotate(l.at); g.fillStyle = "#2E1410"; g.fillRect(0, small ? -9 : -13, small ? 7 : 10, small ? 18 : 26); g.restore();
+    const band = Math.min(1, l.meter * 1.5) * (small ? 9 : 14); // a collar round the peg, as thick as the sound is loud
+    if (band > .4) { g.strokeStyle = "#FFF1E6"; g.lineWidth = band; g.beginPath(); g.arc(l.x, l.y, (small ? 24 : 28) + (l.i === chosen ? 5 : 0) + band / 2, 0, 7); g.stroke(); }
+  }
+  flywheel();
+  requestAnimationFrame(draw);
+}
+function flywheel() {
+  // Turned aluminium: the highlights stay still while the finger holes and index mark go round.
+  const m = g.createConicGradient(.5, cx, cy);
+  [["#FBF6F1", 0], ["#B9AEA8", .12], ["#EDE6E0", .25], ["#978B85", .38], ["#F6F0EB", .5], ["#B3A8A2", .63], ["#E9E1DB", .75], ["#8E827C", .88], ["#FBF6F1", 1]].forEach(([c, o]) => m.addColorStop(o, c));
+  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(cx, cy + 4, disc, 0, 7); g.fill();
+  g.fillStyle = m; g.beginPath(); g.arc(cx, cy, disc, 0, 7); g.fill();
+  g.strokeStyle = "rgba(46,20,16,.13)"; g.lineWidth = 1; for (let r = hub + 8; r < disc - 2; r += 4) { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); }
+  g.save(); g.translate(cx, cy); g.rotate(spin); const mid = (hub + disc) / 2 + 2, hole = (disc - hub) * .27;
+  for (let k = 0; k < 9; k++) {
+    g.rotate(Math.PI * 2 / 9); g.fillStyle = k ? "#2E1410" : "#C3121F"; g.beginPath(); g.arc(mid, 0, hole, 0, 7); g.fill();
+  }
+  g.restore();
+}
+
+/* ======================================================================
+   5. Controls
+   ====================================================================== */
+$("pegs").innerHTML = loops.map((l, i) => `<div class="tag" id="tag${i}"></div><div class="peg" id="peg${i}" role="slider" tabindex="0" aria-label="Loop ${i + 1} length">${i + 1}</div>`).join("");
+$("keys").innerHTML = NOTES.map(([n], i) => `<button class="key" data-k="${i}" aria-label="Play ${n}">${n}<small>${LETTERS[i].toUpperCase()}</small></button>`).join("");
+
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function spell(s) {
+  if (s < 60) return `${+s.toFixed(1)} s`; const m = Math.round(s / 60);
+  if (m < 60) return `${m} min`; if (m < 1440) return `${m / 60 | 0} h ${m % 60} min`;
+  const h = Math.round(m / 60), d = h / 24 | 0; return `${d} day${d > 1 ? "s" : ""} ${h % 24} h`;
+}
+function ui() {
+  const l = loops[chosen];
+  document.body.classList.toggle("running", running);
+  $("go").textContent = running ? "Stop" : "Start";
+  loops.forEach((o, i) => {
+    const peg = $("peg" + i), tag = $("tag" + i), blank = !o.peaks.some(v => v > .01), below = o.y > cy;
+    peg.style.left = o.x + "px"; peg.style.top = o.y + "px";
+    peg.classList.toggle("on", i === chosen); peg.classList.toggle("live", o.rec);
+    const side = Math.round((o.x - cx) / (W / 2) * 100), pan = Math.max(-1, Math.min(1, (o.x - cx) / (cx - pad().x)));
+    if (o.sent !== o.s) post({ do: "len", i, to: o.sent = o.s }); if (o.pan !== pan) post({ do: "pan", i, to: (o.pan = pan) * .85 });
+    peg.setAttribute("aria-valuemin", shortest(o)); peg.setAttribute("aria-valuemax", longest(o)); peg.setAttribute("aria-valuenow", o.s); peg.setAttribute("aria-valuetext", `${o.s.toFixed(1)} seconds, ${Math.abs(side) < 8 ? "centre" : side < 0 ? "left" : "right"}`);
+    tag.innerHTML = `${o.s.toFixed(1)} s${o.rec ? "<small>Recording</small>" : o.mute ? "<small>Muted</small>" : blank ? "<small>Blank tape</small>" : ""}`;
+    const two = tag.childElementCount ? 8 : 0;
+    tag.style.left = Math.max(38, Math.min(W - 38, o.x)) + "px"; tag.style.top = o.y + (below ? 1 : -1) * ((small ? 44 : 60) + two) + "px";
+  });
+  $("loop-name").textContent = `Loop ${chosen + 1}`; $("len").textContent = `${l.s.toFixed(1)} s`;
+  $("level").value = l.level * 100;
+  $("rec").setAttribute("aria-pressed", l.rec); $("rec").textContent = l.rec ? "Recording" : "Record";
+  $("mute").setAttribute("aria-pressed", l.mute); $("undo").setAttribute("aria-disabled", !l.saved);
+  document.querySelectorAll("#voices .b").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === voice));
+  document.querySelectorAll("#speeds .b").forEach(b => b.setAttribute("aria-pressed", +b.dataset.s === motor));
+  $("back").setAttribute("aria-pressed", dir < 0);
+  $("wheel").setAttribute("aria-valuenow", Math.round(motor * dir * 100)); $("wheel").setAttribute("aria-valuetext", `${Math.round(motor * 100)} percent${dir < 0 ? ", backwards" : ""}`);
+  // how long until the whole pattern comes round again
+  const on = loops.filter(o => !o.mute && o.peaks.some(v => v > .01)).map(o => Math.round(o.s * 10));
+  const words = ["", "", "Two", "Three", "Four"];
+  $("rep-a").textContent = on.length > 1 ? `${words[on.length]} loops, repeating every` : on.length ? "One loop, repeating every" : "Nothing on the tape";
+  $("rep-b").textContent = on.length ? spell(on.reduce((a, b) => a * b / gcd(a, b)) / 10 / motor) : "Record or add a phrase";
+}
+const pick = i => { if (loops[chosen].rec && i !== chosen) setRec(loops[chosen], false); chosen = i; ui(); };
+const near = () => R(3) + (small ? 30 : 44);                                       // a peg can’t sit on the wheel
+const shortest = l => Math.ceil(belt(R(l.i), rp(), near()).L / pps * 10) / 10;
+const longest = l => Math.min(MAX_S, Math.floor(belt(R(l.i), rp(), far).L / pps * 10) / 10); // inner belts reach the edge sooner
+const setLen = (l, s) => { l.s = Math.round(Math.max(shortest(l), Math.min(longest(l), s)) * 10) / 10; place(l); l.a = l.at; ui(); };
+
+loops.forEach((l, i) => {
+  const peg = $("peg" + i); let grab;
+  peg.addEventListener("pointerdown", e => { peg.setPointerCapture(e.pointerId); const r = $("board").getBoundingClientRect(); grab = { x: e.clientX - l.x - r.left, y: e.clientY - l.y - r.top, l: r.left, t: r.top }; pick(i); });
+  peg.addEventListener("pointermove", e => {
+    if (!grab) return; const p = pad();
+    const x = Math.max(p.x, Math.min(W - p.x, e.clientX - grab.l - grab.x)), y = Math.max(ceiling(x), Math.min(H - p.b, e.clientY - grab.t - grab.y));
+    const d = Math.max(near(), Math.hypot(x - cx, y - cy));
+    l.a = Math.atan2(y - cy, x - cx); setLen(l, belt(R(i), rp(), d).L / pps);
+  });
+  peg.addEventListener("lostpointercapture", () => grab = null);
+  peg.addEventListener("focus", () => pick(i));
+  peg.addEventListener("keydown", e => {
+    const big = e.shiftKey ? 10 : 1, step = { ArrowUp: .1, ArrowDown: -.1, PageUp: 1, PageDown: -1 }[e.key], turn = { ArrowLeft: -2, ArrowRight: 2 }[e.key];
+    if (step) setLen(l, l.s + step * big); else if (turn) { l.a += turn * Math.PI / 180; setLen(l, l.s); }
+    else if (e.key === "Home") setLen(l, shortest(l)); else if (e.key === "End") setLen(l, longest(l)); else return;
+    e.preventDefault();
+  });
+});
+$("shorter").onclick = () => setLen(loops[chosen], loops[chosen].s - .1);
+$("longer").onclick = () => setLen(loops[chosen], loops[chosen].s + .1);
+
+// The wheel: while you hold it, your hand is the motor.
+{
+  const w = $("wheel"); let hand;
+  const angle = e => { const r = w.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
+  const push = v => running && post({ do: "speed", to: Math.max(-3, Math.min(3, v)), slew: .04 });
+  w.addEventListener("pointerdown", e => { w.setPointerCapture(e.pointerId); hand = { a: angle(e), t: e.timeStamp, v: 0, idle: 0 }; push(0); });
+  w.addEventListener("pointermove", e => {
+    if (!hand) return; const a = angle(e), dt = (e.timeStamp - hand.t) / 1000; if (dt < .008) return;
+    let da = a - hand.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+    hand.v += (da / dt * R(1.5) / pps - hand.v) * .5; hand.a = a; hand.t = e.timeStamp;
+    if (running) push(hand.v); else if (!still.matches) spin += da;
+    clearTimeout(hand.idle); const h = hand; h.idle = setTimeout(() => { if (hand === h) { h.v = 0; push(0); } }, 70);
+  });
+  w.addEventListener("lostpointercapture", () => { if (hand) clearTimeout(hand.idle); hand = null; drive(.45); });
+  w.addEventListener("keydown", e => {
+    const s = { ArrowUp: .05, ArrowRight: .05, ArrowDown: -.05, ArrowLeft: -.05, PageUp: .25, PageDown: -.25 }[e.key]; if (!s) return;
+    let v = Math.round((motor * dir + s) * 100) / 100; if (Math.abs(v) < .1) v = s > 0 ? .1 : -.1; // pass straight through zero
+    v = Math.max(-2, Math.min(2, v)); dir = v < 0 ? -1 : 1; motor = Math.abs(v); drive(.2); ui(); e.preventDefault();
+  });
+}
+$("go").onclick = $("stop2").onclick = () => running ? stop() : start();
+$("speeds").onclick = e => { const b = e.target.closest("button"); if (b) { motor = +b.dataset.s; drive(.4); ui(); } };
+$("back").onclick = () => { dir = -dir; drive(.4); ui(); };
+$("voices").onclick = e => { const b = e.target.closest("button"); if (b) { voice = b.dataset.v; ui(); } };
+$("level").oninput = e => { const l = loops[chosen]; l.level = e.target.value / 100; post({ do: "level", i: l.i, to: l.level }); };
+$("wear").oninput = e => post({ do: "wear", to: (e.target.value / 100) ** 2 * .6 });
+$("room").oninput = setRoom;
+$("vol").oninput = () => { if (ctx && ctx.state === "running") open(); };
+
+/* ---------- keys ---------- */
+const held = new Set();
+async function down(k) {
+  if (held.has(k)) return; held.add(k); document.querySelector(`[data-k="${k}"]`).classList.add("down");
+  const v = voice; try { await power(); } catch { held.delete(k); return; }
+  open(); post({ do: "note", id: k, v, f: NOTES[k][1] }); if (!held.has(k)) post({ do: "off", id: k });
+}
+function up(k) { if (!held.delete(k)) return; document.querySelector(`[data-k="${k}"]`).classList.remove("down"); post({ do: "off", id: k }); }
+document.querySelectorAll(".key").forEach((b, k) => {
+  b.addEventListener("pointerdown", e => { b.setPointerCapture(e.pointerId); down(k); });
+  b.addEventListener("lostpointercapture", () => up(k));
+  b.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); down(k); } });
+  b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); up(k); } });
+  b.addEventListener("blur", () => up(k));
+});
+addEventListener("keydown", e => {
+  if (e.key === "Escape") return stop();
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const c = e.key.toLowerCase(), k = LETTERS.indexOf(c);
+  if (k >= 0) return down(k);
+  if ("1234".includes(c)) return pick(c - 1);
+  const act = { r: "rec", n: "fresh", m: "mute", w: "wipe", u: "undo" }[c]; if (act) { acts[act](); ui(); }
+  if (c === " " && !e.target.closest("button, input")) { e.preventDefault(); running ? stop() : start(); }
+});
+addEventListener("keyup", e => { const k = LETTERS.indexOf(e.key.toLowerCase()); if (k >= 0) up(k); });
+addEventListener("blur", () => [...held].forEach(up));
+
+/* ---------- begin, silently ---------- */
+loops.forEach(l => { if (l.notes) print(l, l.notes); });
+new IntersectionObserver(([e]) => document.body.classList.toggle("away", !e.isIntersecting)).observe($("go"));
+new ResizeObserver(layout).observe($("board"));
+layout(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>

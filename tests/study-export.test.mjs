@@ -115,6 +115,13 @@ test('a broken selected executable leaves an explicit failed receipt and no comp
 test('all thirteen process selections deliver standalone exporter and exact final commands; source identity is scoped', async () => {
   const selections = await studySelections(), processSelections = selections.filter(s => s.openingFile.startsWith('examples/process/'));
   assert.equal(processSelections.length, 13); let finals = 0;
+  const gallery = selections.filter(s => s.openingFile.startsWith('examples/gallery/'));
+  assert.equal(gallery.length, 8);
+  for (const piece of gallery) {
+    assert.ok(piece.files.some(f => f.path === piece.openingFile));
+    assert.ok(piece.files.some(f => f.path.endsWith('/README.md')) && piece.files.some(f => f.path.endsWith('/preview.jpg')));
+    assert.ok(piece.notices.some(path => path.includes('/fonts/')), piece.id + ' keeps its font license');
+  }
   for (const selection of processSelections) {
     for (const required of ['tools/export-study-svg.mjs','docs/study-export.md']) assert.ok(selection.files.some(f => f.path === required));
     const opening = selection.generatedFiles.find(f => f.path === 'OPENING.md').text;

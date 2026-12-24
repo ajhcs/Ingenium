@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rule ends at six. Sleep doesn’t. Aldmere night deliveries</title>
+<meta name="description" content="A talk for a fictional city council on changing night delivery rules. All data is invented sample data.">
+<style>
+/* One idea runs the deck: a slide is the night from 22:00 to 08:00, 192 px per hour.
+   06:00 is therefore always x = 1536. Blue is time people sleep, yellow is time they are awake.
+   On the last slide the edge moves to 07:30, x = 1824. */
+@font-face { font-family: Overpass; src: url(fonts/Overpass-wght.woff2) format("woff2"); font-weight: 100 900; }
+
+:root {
+  --night: #BFCBEE;
+  --day:   #FFC21A;
+  --ink:   #14163A;
+  --loud:  #B8240A;
+  --paper: #F4F6FC;
+  --hour: 192px;
+  --six: 1536px;
+  --half-seven: 1824px;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: #0B0C20; color: var(--ink); font-family: Overpass, "Highway Gothic", Arial, sans-serif; }
+
+/* ---------- slide frame ---------- */
+.frame { width: 1920px; height: 1080px; overflow: hidden; }
+.slide { position: relative; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0;
+  background: linear-gradient(90deg, var(--night) var(--six), var(--day) var(--six));
+  font-size: 40px; line-height: 1.22; font-weight: 600; font-variant-numeric: lining-nums; }
+.slide > * { position: absolute; }
+h1, h2 { font-weight: 900; letter-spacing: -.02em; line-height: .98; }
+h2 { left: 84px; top: 84px; font-size: 92px; }
+.note { font-size: 28px; line-height: 1.3; font-weight: 600; }
+.num { right: 40px; bottom: 26px; font-size: 26px; font-weight: 700; }
+p, td, aside h3, li { text-wrap: balance; }
+.note, aside p { text-wrap: pretty; }
+svg { display: block; overflow: visible; }
+svg text { font-family: inherit; fill: var(--ink); }
+
+/* the ruler along the bottom of every slide that shows time */
+.ruler { left: 0; bottom: 0; width: 1920px; height: 84px; background: var(--ink); color: #fff; }
+.ruler span { position: absolute; top: 24px; font-size: 38px; line-height: 1; font-weight: 700; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.ruler span.key { color: var(--ink); background: var(--day); padding: 25px 14px 21px; top: 0; font-weight: 900; }
+.timed .num { right: auto; left: 40px; color: #fff; z-index: 1; }
+
+/* ---------- presenting ---------- */
+.js body { overflow: hidden; }
+.js .frame { position: fixed; left: var(--dx, 0); top: var(--dy, 0); width: calc(1920px * var(--s, 1)); height: calc(1080px * var(--s, 1)); visibility: hidden; }
+.js .frame.on { visibility: visible; }
+.js .slide { transform: scale(var(--s, 1)); }
+nav { position: fixed; z-index: 5; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 6px; padding: 6px; background: #fff; border: 2px solid var(--ink); opacity: 0; }
+.js nav { display: flex; }
+.js nav.show, nav:focus-within { opacity: 1; }
+nav button { font: 700 17px/1 Overpass, Arial, sans-serif; color: var(--ink); background: #fff; border: 0; min-width: 44px; height: 44px; padding: 4px 12px 0; cursor: pointer; }
+nav button:hover { background: var(--night); }
+nav button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; background: var(--day); }
+nav output { font: 700 17px/48px Overpass, Arial, sans-serif; min-width: 64px; text-align: center; }
+
+/* narrow portrait screens get the whole deck as a scroll */
+.js.scroll body { overflow: auto; background: #fff; }
+.js.scroll .frame { position: relative; left: 0; top: 0; visibility: visible; margin-bottom: 10px; }
+.js.scroll nav { display: none; }
+
+/* ---------- one slide per page ---------- */
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body, .js body { height: auto; overflow: visible !important; background: none; }
+  .frame, .js .frame, .js.scroll .frame { position: relative; left: 0; top: 0; width: 1920px; height: 1080px; margin: 0; visibility: visible; break-after: page; break-inside: avoid; }
+  .frame:last-of-type { break-after: auto !important; }
+  .js .slide { transform: none; }
+  .js nav { display: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------- 1 title ---------- */
+.s1 h1 { left: 0; top: 150px; width: 1920px; }
+.s1 .rule-line { position: absolute; right: 384px; top: 0; font-size: 152px; white-space: nowrap; padding-right: 20px; }
+.s1 .sleep-line { position: absolute; left: 72px; top: 196px; font-size: 284px; white-space: nowrap; letter-spacing: -.035em; }
+.s1 .who { left: 84px; top: 716px; font-size: 44px; line-height: 1.28; }
+.s1 .who b { font-weight: 900; }
+.s1 .sample { left: 1572px; top: 716px; width: 310px; }
+
+/* ---------- 2 the cage ---------- */
+.s2 { background: var(--day); }
+.s2 .clock { left: 52px; top: 76px; font-size: 692px; line-height: 1; font-weight: 900; letter-spacing: -.045em; white-space: nowrap; }
+.s2 p.what { left: 84px; top: 790px; width: 1700px; font-size: 66px; line-height: 1.14; font-weight: 800; letter-spacing: -.01em; }
+
+/* ---------- 3 trace ---------- */
+.s3 h2, .s4 h2 { width: 1360px; }
+.s3 .cap { left: 84px; top: 300px; width: 1000px; }
+
+/* ---------- 4 trucks ---------- */
+.s4 .big { left: 74px; top: 392px; font-size: 250px; line-height: .8; font-weight: 900; letter-spacing: -.04em; }
+.s4 .bigtext { left: 420px; top: 396px; width: 780px; font-size: 48px; line-height: 1.15; font-weight: 700; }
+.s4 .shut { left: 192px; top: 872px; width: 1344px; height: 84px; background: var(--ink); color: #fff; text-align: center; font-size: 40px; line-height: 90px; font-weight: 700; }
+
+/* ---------- 5 bedrooms ---------- */
+.s5 { background: linear-gradient(90deg, var(--ink) var(--six), var(--day) var(--six)); }
+.s5 h2 { left: 1572px; top: 74px; width: 330px; font-size: 54px; line-height: 1.02; }
+.s5 h2 b { display: block; font-size: 262px; line-height: .86; letter-spacing: -.06em; margin: 0 0 6px -10px; }
+.s5 .note { left: 1572px; top: 640px; width: 316px; }
+
+/* ---------- 6 kit ---------- */
+.s6 { background: linear-gradient(90deg, var(--night) 800px, var(--day) 800px); }
+.s6 .zone { top: 214px; font-size: 34px; font-weight: 700; }
+
+/* ---------- 7 proposal ---------- */
+.s7, .s8 { background: var(--paper); }
+.s7 h2 { font-size: 88px; top: 70px; width: 1700px; }
+.band { left: 0; width: 1920px; height: 190px; }
+.band div { position: absolute; top: 0; height: 190px; padding: 30px 22px; font-size: 38px; line-height: 1.1; font-weight: 800; }
+.band .any { background: var(--day); }
+.band .none { background: var(--ink); color: #fff; }
+.band .quiet { background: var(--night); }
+.bandname { left: 84px; font-size: 44px; font-weight: 900; }
+.s7 .gain { top: 830px; font-size: 40px; width: 780px; }
+.s7 .gain b { font-weight: 900; }
+
+/* ---------- 8 cost ---------- */
+.s8 h2 { font-size: 78px; }
+.s8 table { left: 84px; top: 226px; width: 1090px; border-collapse: collapse; font-size: 32px; line-height: 1.24; }
+.s8 th, .s8 td { text-align: left; vertical-align: top; padding: 20px 26px 16px 0; border-top: 4px solid var(--ink); }
+.s8 thead th { border: 0; padding: 0 26px 10px 0; font-size: 28px; font-weight: 700; }
+.s8 tbody th { font-weight: 900; width: 200px; }
+.s8 td { font-weight: 600; }
+.s8 .sum { left: 84px; top: 908px; width: 1090px; font-size: 32px; line-height: 1.3; }
+.s8 .sum b { font-weight: 900; }
+.s8 aside { left: 1248px; top: 0; width: 672px; height: 1080px; background: var(--night); padding: 84px 60px 0 56px; }
+.s8 aside h3 { font-size: 52px; line-height: 1.02; font-weight: 900; letter-spacing: -.015em; margin-bottom: 34px; }
+.s8 aside p { font-size: 34px; line-height: 1.26; margin-bottom: 28px; }
+.s8 aside b { font-weight: 900; }
+
+/* ---------- 9 the ask ---------- */
+.s9 { background: linear-gradient(90deg, var(--night) var(--half-seven), var(--day) var(--half-seven)); }
+.s9 h2 { font-size: 172px; top: 66px; line-height: .92; letter-spacing: -.035em; width: 1700px; }
+.s9 ol { left: 84px; top: 456px; width: 1660px; padding: 0; list-style: none; counter-reset: m; font-size: 48px; line-height: 1.2; font-weight: 700; }
+.s9 li { counter-increment: m; padding-left: 76px; position: relative; margin-bottom: 22px; }
+.s9 li::before { content: counter(m); position: absolute; left: 0; font-weight: 900; }
+.s9 .note { left: 84px; top: 862px; width: 1660px; font-size: 32px; }
+</style>
+</head>
+<body>
+
+<section class="frame"><div class="slide s1 timed" aria-label="Slide 1 of 9">
+  <h1><span class="rule-line">The rule ends at six.</span> <span class="sleep-line">Sleep doesn’t.</span></h1>
+  <p class="who"><b>Changing the Night Delivery Order</b><br>Transport and Streets Office<br>Aldmere City Council, 20 January 2027</p>
+  <p class="sample note">Aldmere is a fictional city. Every figure in this talk is invented sample data.</p>
+  <div class="ruler"></div>
+</div></section>
+
+<section class="frame"><div class="slide s2" aria-label="Slide 2 of 9">
+  <h2 class="clock">06:04</h2>
+  <p class="what">A steel cage rolls onto a steel tail-lift on Cooper Street.<br>At the bedroom window above, it is 79 decibels.</p>
+  <span class="num">2</span>
+</div></section>
+
+<section class="frame"><div class="slide s3 timed" aria-label="Slide 3 of 9">
+  <svg id="trace" width="1920" height="996" role="img" aria-label="Bar chart of loudest noise in each five minutes from 22:00 to 08:00. Between 23:00 and 06:00 two of 84 bars pass 60 decibels. Between 06:00 and 07:00 eleven of 12 do, with a peak of 79 at 06:04."></svg>
+  <h2>Seven quiet hours,<br>then the loudest one.</h2>
+  <p class="cap note">Loudest noise in each five minutes at one bedroom window, Cooper Street, Tuesday 9 June 2026. Red bars pass 60 decibels, the level this study counts as likely to wake someone. The scale starts at 30 decibels, a quiet bedroom.</p>
+  <div class="ruler"></div><span class="num">3</span>
+</div></section>
+
+<section class="frame"><div class="slide s4 timed" aria-label="Slide 4 of 9">
+  <svg id="trucks" width="1920" height="996" role="img" aria-label="Deliveries by hour: 9 from 22:00, none from 23:00 to 06:00, 31 from 06:00, 18 from 07:00."></svg>
+  <h2>The ban holds the trucks back,<br>then lets them all go at once.</h2>
+  <p class="big">31</p>
+  <p class="bigtext">of the 58 deliveries between 22:00 and 08:00 arrive in the first hour after the ban lifts.</p>
+  <p class="note" style="left:84px;top:636px;width:960px">One truck is one delivery. Average weekday, four streets, June 2026.</p>
+  <p class="shut">No heavy deliveries, 23:00 to 06:00</p>
+  <div class="ruler"></div><span class="num">4</span>
+</div></section>
+
+<section class="frame"><div class="slide s5" aria-label="Slide 5 of 9">
+  <svg id="facade" width="1536" height="1080" role="img" aria-label="A building with 120 bedroom windows. 74 are lit."></svg>
+  <h2><b>74</b>of 120 bedrooms are awake before they want to be.</h2>
+  <p class="note">A lit window is a bedroom where someone woke between 06:00 and 07:00, before their alarm, on three or more weekdays a week.<br><br>Four-week sleep diary, June 2026.</p>
+  <span class="num">5</span>
+</div></section>
+
+<section class="frame"><div class="slide s6" aria-label="Slide 6 of 9">
+  <h2>Quieter kit takes 17 to 21 decibels off.</h2>
+  <p class="zone" style="left:84px">Quiet kit</p>
+  <p class="zone" style="right:84px">Ordinary kit</p>
+  <svg id="kit" width="1920" height="1080" role="img" aria-label="Peak noise with ordinary kit and quiet kit. Cage and tail-lift 79 and 58. Reversing alarm 76 and 57. Body doors 74 and 56. Fridge unit 71 and 54 decibels."></svg>
+  <span class="num">6</span>
+</div></section>
+
+<section class="frame"><div class="slide s7 timed" aria-label="Slide 7 of 9">
+  <h2>Move the loud line to 07:30.<br>Let quiet trucks earn the early hours.</h2>
+  <p class="bandname" style="top:286px">Today</p>
+  <div class="band" style="top:338px">
+    <div class="any"   style="left:0;width:192px">Any truck</div>
+    <div class="none"  style="left:192px;width:1344px">No heavy deliveries</div>
+    <div class="any"   style="left:1536px;width:384px">Any truck</div>
+  </div>
+  <p class="bandname" style="top:556px">Proposed</p>
+  <div class="band" style="top:608px">
+    <div class="quiet" style="left:0;width:384px">Quiet trucks,<br>with a permit</div>
+    <div class="none"  style="left:384px;width:960px">No heavy deliveries</div>
+    <div class="quiet" style="left:1344px;width:480px">Quiet trucks,<br>with a permit</div>
+    <div class="any"   style="left:1824px;width:96px;padding:30px 10px">Any</div>
+  </div>
+  <svg width="1920" height="1080" aria-hidden="true"><path d="M1536 528v44h270" fill="none" stroke="#B8240A" stroke-width="12"/><path d="M1796 548l34 24-34 24z" fill="#B8240A"/></svg>
+  <p class="gain" style="left:84px"><b>Residents</b> gain 2½ hours with no loud deliveries: 22:00 to 23:00 and 06:00 to 07:30.</p>
+  <p class="gain" style="left:960px;width:780px"><b>Shops</b> gain 2 hours for quiet trucks: 23:00 to midnight and 05:00 to 06:00.</p>
+  <div class="ruler"></div><span class="num">7</span>
+</div></section>
+
+<section class="frame"><div class="slide s8" aria-label="Slide 8 of 9">
+  <h2>What it costs, and who pays</h2>
+  <table>
+    <thead><tr><th></th><th>Gives up</th><th>Pays</th></tr></thead>
+    <tbody>
+      <tr><th>Residents</th><td>Total silence from 23:00 to midnight and 05:00 to 06:00</td><td>Nothing</td></tr>
+      <tr><th>19 shops</th><td>Loud deliveries before 07:30 and after 22:00</td><td>Staff time to receive early stock</td></tr>
+      <tr><th>Hauliers</th><td>Ordinary kit on early and late runs</td><td>£79,800, half the cost of fitting 14 trucks at £11,400 each</td></tr>
+      <tr><th>Council</th><td>One officer, two days a week</td><td>£79,800 for the other half, and £26,000 for noise monitors</td></tr>
+    </tbody>
+  </table>
+  <p class="sum"><b>Council total: £105,800</b> for the 12-month trial, from the existing streets budget. Officer time is already funded.</p>
+  <aside>
+    <h3>What we don’t know yet</h3>
+    <p><b>Winter.</b> We measured in June, when windows are open. Closed windows may change the picture.</p>
+    <p><b>Cause.</b> Sleepers kept their own diaries. They tell us when people woke, and only sometimes why.</p>
+    <p><b>Habit.</b> Quiet kit measured on a test day may be used less carefully in the rain at 05:10.</p>
+    <p>The trial is designed to answer all three.</p>
+  </aside>
+  <span class="num">8</span>
+</div></section>
+
+<section class="frame"><div class="slide s9 timed" aria-label="Slide 9 of 9">
+  <h2>Give them until<br>half past seven.</h2>
+  <ol>
+    <li>Approve a 12-month trial on Cooper Street, Tanner Row, Mill Lane and Station Approach, from 1 March 2027.</li>
+    <li>Set the permit limit at 60 decibels, measured at the nearest bedroom window. Three breaches and the permit goes.</li>
+    <li>Release £105,800 from the streets budget.</li>
+  </ol>
+  <p class="note">We report back in September 2027. The trial ends by itself on 29 February 2028 unless you vote to keep it.</p>
+  <div class="ruler" data-edge="7.5"></div><span class="num">9</span>
+</div></section>
+
+<nav aria-label="Slides">
+  <button type="button" data-go="-1" aria-label="Previous slide">Back</button>
+  <output aria-live="polite"></output>
+  <button type="button" data-go="1" aria-label="Next slide">Next</button>
+  <button type="button" data-full>Full screen</button>
+</nav>
+
+<script>
+/* ---------- sample data: change it here and the slides redraw ---------- */
+// loudest dB(A) in each five minutes, one row per hour from 22:00
+const TRACE = [
+  [52,71,66,49,74,68,51,47,72,63,50,48],   // 22
+  [47,45,44,46,43,42,48,44,41,43,42,40],   // 23
+  [41,40,43,39,62,44,40,39,38,41,40,38],   // 00  00:20 voices in the street
+  [38,37,39,38,36,38,41,37,36,38,37,39],   // 01
+  [36,38,37,36,38,37,39,64,43,38,37,36],   // 02  02:35 siren
+  [37,36,38,37,36,39,37,38,36,37,38,40],   // 03
+  [38,39,37,41,40,39,42,41,40,43,42,44],   // 04
+  [43,45,44,46,48,45,47,49,47,50,48,52],   // 05
+  [79,74,77,71,76,68,73,78,58,72,75,69],   // 06
+  [70,66,72,59,68,63,71,57,65,69,62,66]    // 07
+];
+const DELIVERIES = { 22: 9, 6: 31, 7: 18 };             // total 58
+const BEDROOMS = { total: 120, lit: 74 };
+const KIT = [                                            // peak dB(A) at the nearest window
+  { loud: 79, quiet: 58, a: "Steel cage on a steel tail-lift", b: "Rubber wheels, padded lift" },
+  { loud: 76, quiet: 57, a: "Beeping reversing alarm",         b: "Soft “hush” alarm" },
+  { loud: 74, quiet: 56, a: "Slammed doors and bolts",         b: "Sliding curtain, soft catch" },
+  { loud: 71, quiet: 54, a: "Diesel fridge unit",              b: "Electric fridge unit" }
+];
+
+/* ---------- drawing ---------- */
+const HOUR = 192, SIX = 1536;
+const $ = (s, el = document) => el.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+for (const r of $$(".ruler")) {                          // hours 23 to 07, with the loud line marked
+  const edge = +(r.dataset.edge || 6);
+  for (let i = 1; i < 10; i++) {
+    const h = (22 + i) % 24, key = h === edge;
+    r.insertAdjacentHTML("beforeend", `<span${key ? ' class="key"' : ""} style="left:${i * HOUR}px">${String(h).padStart(2, "0")}:00</span>`);
+  }
+  if (edge === 7.5) {
+    r.lastElementChild.remove();                         // 07:00 would collide with 07:30
+    r.insertAdjacentHTML("beforeend", `<span class="key" style="left:${9.5 * HOUR - 8}px">07:30</span>`);
+  }
+}
+
+{ // slide 3
+  const base = 996, y = db => base - (db - 30) * 10.4;
+  let s = "";
+  TRACE.flat().forEach((db, i) => s += `<rect x="${i * 16 + 2}" y="${y(db)}" width="12" height="${base - y(db)}" fill="${db > 60 ? "#B8240A" : "#14163A"}"/>`);
+  s += `<path d="M0 ${y(60)}H1920" stroke="#14163A" stroke-width="5" stroke-dasharray="18 12"/>
+    <text x="560" y="${y(60) - 18}" font-size="32" font-weight="800">60 decibels</text>
+    <text x="1552" y="${y(79) - 66}" font-size="32" font-weight="800">79 decibels</text>
+    <text x="1552" y="${y(79) - 26}" font-size="32" font-weight="800">at 06:04</text>
+    <text x="910" y="${y(64) - 18}" font-size="30" font-weight="700" text-anchor="middle">Siren</text>
+    <text x="458" y="${y(62) - 18}" font-size="30" font-weight="700" text-anchor="middle">Voices</text>`;
+  $("#trace").innerHTML = s;
+}
+
+{ // slide 4: three trucks abreast in each hour
+  const truck = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0h37v27H0zM40 8h10l8 9v10H40z"/><circle cx="11" cy="30" r="5.5"/><circle cx="47" cy="30" r="5.5"/></g>`;
+  let s = "";
+  for (const [h, n] of Object.entries(DELIVERIES)) {
+    const x0 = ((+h + 2) % 24) * HOUR;
+    for (let i = 0; i < n; i++) s += truck(x0 + 4 + (i % 3) * 63, 952 - Math.floor(i / 3) * 46);
+  }
+  $("#trucks").innerHTML = `<g fill="#14163A">${s}</g>`;
+}
+
+{ // slide 5: 20 by 6 sash windows; a fixed shuffle decides which are lit
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const order = [...Array(BEDROOMS.total).keys()].map(i => [rnd(), i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  const lit = new Set(order.slice(0, BEDROOMS.lit));
+  let s = "";
+  for (let i = 0; i < BEDROOMS.total; i++) {
+    const x = 18 + (i % 20) * 75.8, y = 34 + Math.floor(i / 20) * 174, on = lit.has(i), r = rnd();
+    s += `<g transform="translate(${x} ${y})"><rect width="56" height="122" fill="${on ? "#FFC21A" : "#2C3068"}"/>`;
+    if (on && r < .3) s += `<path d="M0 0h16v122H0z" fill="#D98A00"/>`;                       // curtain half drawn
+    else if (on && r < .55) s += `<path d="M0 0h56v${30 + Math.round(r * 40)}H0z" fill="#D98A00"/>`; // blind half up
+    s += `<path d="M0 61h56M28 0v122" stroke="#14163A" stroke-width="5"/><path d="M-6 128h68" stroke="#4A4F8F" stroke-width="7"/></g>`;
+  }
+  $("#facade").innerHTML = s;
+}
+
+{ // slide 6: 60 dB sits on the join between asleep and awake
+  const x = db => 800 + (db - 60) * 50;
+  let s = "";
+  KIT.forEach((k, i) => {
+    const y = 374 + i * 164;
+    s += `<path d="M${x(k.loud)} ${y}H${x(k.quiet)}" stroke="#14163A" stroke-width="12"/>
+      <circle cx="${x(k.loud)}" cy="${y}" r="50" fill="#B8240A"/><circle cx="${x(k.quiet)}" cy="${y}" r="50" fill="#14163A"/>
+      <text x="${x(k.loud)}" y="${y + 17}" font-size="48" font-weight="900" text-anchor="middle" style="fill:#fff">${k.loud}</text>
+      <text x="${x(k.quiet)}" y="${y + 17}" font-size="48" font-weight="900" text-anchor="middle" style="fill:#fff">${k.quiet}</text>
+      <text x="${x(k.loud) - 74}" y="${y - 26}" font-size="38" font-weight="800" text-anchor="end">${k.a}</text>
+      <text x="84" y="${y - 26}" font-size="38" font-weight="800">${k.b.replace(/, .*/, ",")}</text>
+      <text x="84" y="${y + 20}" font-size="38" font-weight="800">${k.b.split(", ")[1] || ""}</text>`;
+  });
+  s += `<text x="784" y="998" font-size="38" font-weight="900" text-anchor="end">Below 60 decibels</text>
+    <text x="816" y="998" font-size="38" font-weight="900">Above 60: likely to wake someone</text>
+    <text x="84" y="1050" font-size="28" font-weight="600">Peak decibels at the nearest bedroom window. Depot test, August 2026.</text>`;
+  $("#kit").innerHTML = s;
+}
+
+/* ---------- presenting ---------- */
+const root = document.documentElement, frames = $$(".frame"), nav = $("nav");
+let at = 0, hide;
+root.classList.add("js");
+
+function show(i, push = true) {
+  at = Math.max(0, Math.min(frames.length - 1, i));
+  frames.forEach((f, n) => f.classList.toggle("on", n === at));
+  $("output").textContent = `${at + 1} of ${frames.length}`;
+  if (push) history.replaceState(null, "", "#" + (at + 1));
+}
+function fit() {
+  const w = root.clientWidth, h = window.innerHeight, scroll = w < 700 && h > w;
+  root.classList.toggle("scroll", scroll);
+  const s = scroll ? w / 1920 : Math.min(w / 1920, h / 1080);
+  root.style.setProperty("--s", s);
+  root.style.setProperty("--dx", (w - 1920 * s) / 2 + "px");
+  root.style.setProperty("--dy", (h - 1080 * s) / 2 + "px");
+}
+const full = () => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.();
+function wake() { nav.classList.add("show"); clearTimeout(hide); hide = setTimeout(() => nav.classList.remove("show"), 2200); }
+
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || root.classList.contains("scroll")) return;
+  if (e.target.closest?.("button") && (e.key === " " || e.key === "Enter")) return;   // let buttons be buttons
+  const k = e.key;
+  if (["ArrowRight", "ArrowDown", "PageDown", "Enter"].includes(k) || (k === " " && !e.shiftKey)) show(at + 1);
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k) || k === " ") show(at - 1);
+  else if (k === "Home") show(0);
+  else if (k === "End") show(frames.length - 1);
+  else if (k >= "1" && k <= "9") show(+k - 1);
+  else if (k === "f" || k === "F") full();
+  else return;
+  e.preventDefault();
+});
+nav.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  "full" in b.dataset ? full() : show(at + +b.dataset.go);
+});
+let x0 = null;
+addEventListener("pointerdown", e => { x0 = e.pointerType === "touch" ? e.clientX : null; wake(); });
+addEventListener("pointerup", e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50 && !root.classList.contains("scroll")) show(at + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+addEventListener("pointermove", wake);
+addEventListener("resize", fit);
+addEventListener("hashchange", () => show((parseInt(location.hash.slice(1)) || 1) - 1, false));
+fit(); show((parseInt(location.hash.slice(1)) || 1) - 1, false);
+</script>
+</body>
+</html>

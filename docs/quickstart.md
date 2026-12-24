@@ -20,7 +20,7 @@ The editable source examples are separate from the small prepared core helper ar
 node examples/engineering-quickstart/field-station.mjs /path/to/new-output-directory
 ```
 
-The destination must not already exist. Open `revised.svg`; `original.svg` remains available for comparison. Text and vectors remain editable. The generator validates and revises an optional record, preserves the chosen relationship, and attempts a separate PNG only when the optional renderer is present. The returned status says when the PNG was not run. A standalone guidance skill does not include this generator or install the renderer. See [renderer setup](../skills/ingenium/references/renderer-setup.md) and [installation](install.md).
+The destination must not already exist. Open `revised.svg`; `original.svg` remains available for comparison. Text and vectors remain editable. The generator validates and revises an optional record, preserves the chosen relationship, and attempts a separate PNG only when the optional renderer is present. The returned status says when the PNG was not run. A standalone guidance skill does not include this generator or install the renderer. See [renderer setup](helpers/renderer-setup.md) and [installation](install.md).
 
 Continue by naming the requested change and what must stay fixed. A record or project store is optional; neither validation nor an export establishes taste, accessibility, engineering adequacy or acceptance.
 

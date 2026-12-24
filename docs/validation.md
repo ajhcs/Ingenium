@@ -22,7 +22,7 @@ The renderer-directory change adds three assembled tests, bringing `npm test` to
 
 A fresh npm-installed consumer omitted optional dependencies. A separate user-owned directory installed Sharp 0.35.4 using the setup guide's npm command. The installed binary was run from another directory, with spaces in both consumer and renderer paths. `npm run test:installed-renderer` passed one end-to-end test covering setup guidance, missing/incompatible dependencies, record use without rendering, actual capability/render output, SHA-256 source/output identity, exact source preservation and output overwrite refusal. The installed package did not contain its own Sharp; its explicit renderer boundary supplied it. An independently inspected 320 by 240 PNG was also retained. The test does not install dependencies or access the network itself.
 
-To reproduce that opt-in test, prepare a fresh npm consumer from an `npm pack --ignore-scripts` archive with `--omit=optional --ignore-scripts`, and prepare a separate renderer directory using [the setup guide](../skills/ingenium/references/renderer-setup.md). Then run from the source checkout:
+To reproduce that opt-in test, prepare a fresh npm consumer from an `npm pack --ignore-scripts` archive with `--omit=optional --ignore-scripts`, and prepare a separate renderer directory using [the setup guide](helpers/renderer-setup.md). Then run from the source checkout:
 
 ```sh
 INGENIUM_TEST_CONSUMER_DIR="/your/fresh-consumer" \
